@@ -303,7 +303,7 @@
 </v-dialog>
     <v-card
       style="max-height: 70vh; height: 70vh"
-      class="cards my-0 py-0 mt-3 bg-grey-lighten-5"
+      class="cards my-0 py-0 mt-3 bg-posa-panel posa-cart-card"
     >
       <v-row class="items px-2 py-1">
         <!-- ================= ORDER TYPE ================= -->
@@ -328,7 +328,7 @@
             </v-row>
         </v-col>
       </v-row>
-      <v-row class="items px-2 py-1">
+      <v-row class="items px-2 py-1 my-0">
         <v-col
           v-if="pos_profile.posa_allow_sales_order || pos_profile.allow_service_zone"
           class="pb-2 pr-0"
@@ -416,7 +416,7 @@
       </v-row>
       <v-row
         align="center"
-        class="items px-2 py-1 mt-0 pt-0"
+        class="items px-2 py-1 my-0 pt-0"
         v-if="pos_profile.posa_use_delivery_charges"
       >
         <v-col cols="8" class="pb-0 mb-0 pr-0 pt-0">
@@ -468,7 +468,7 @@
       </v-row>
       <v-row
         align="center"
-        class="items px-2 py-1 mt-0 pt-0"
+        class="items px-2 py-1 my-0 pt-0"
         v-if="pos_profile.posa_allow_change_posting_date"
       >
         <v-col
@@ -510,7 +510,7 @@
         </v-col>
       </v-row>
 
-      <v-row align="center" class="items px-2 py-1 mt-0 pt-0">
+      <v-row align="center" class="items px-2 py-0 my-0">
         <v-col cols="6" class="pb-2" v-if="pos_profile.posa_display_customer_loyalty_points">
           <v-text-field
               density="compact"
@@ -549,7 +549,7 @@
         @fire="fd_fire"
         @prebill="fd_prebill"
       />
-      <div class="my-0 py-0 overflow-y-auto" style="max-height: 60vh">
+      <div class="my-0 py-0 overflow-y-auto posa-cart-scroll" style="max-height: 60vh">
         <div @mouseover="style = 'cursor: pointer'">
 <v-data-table
     v-if="pos_profile.posa_item_popup_instead_expand"
@@ -1145,7 +1145,7 @@
         </div>
       </div>
     </v-card>
-    <v-card class="cards mb-0 mt-3 py-0 bg-grey-lighten-5">
+    <v-card class="cards mb-0 mt-3 py-0 bg-posa-panel">
       <v-row no-gutters>
         <v-col cols="7">
           <!-- <v-row no-gutters class="pa-1 pt-9 pr-1"> -->
@@ -1169,7 +1169,7 @@
                 :label="frappe._('Total')"
                 variant="outlined"
                 density="compact"
-                bg-color="yellow"
+                bg-color="posa-total"
                 readonly
                 hide-details
                 color="success"
@@ -4860,6 +4860,20 @@ if (item.posa_custom_rate) {
 </script>
 
 <style scoped>
+/* Cart card: the header rows (customer, delivery, loyalty...) take what they
+   need and the cart table fills the rest, so nothing overlaps or is cut off. */
+.posa-cart-card {
+  display: flex;
+  flex-direction: column;
+}
+.posa-cart-card > * {
+  flex: 0 0 auto;
+}
+.posa-cart-card > .posa-cart-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none !important;
+}
 .border_line_bottom {
   border-bottom: 1px solid lightgray;
 }

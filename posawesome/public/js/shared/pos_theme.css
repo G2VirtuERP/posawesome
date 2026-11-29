@@ -1,0 +1,145 @@
+/* POS Themes: colours for the parts the screens paint with fixed colours.
+   Nothing here applies to the standard look (Default theme / themes off):
+   - body.posa-themed is set only while a theme other than Default is shown;
+   - .v-theme--dark exists only while a dark theme is shown.
+   "body" in front of every rule makes it win over the components' own
+   scoped styles (one more element in the selector). */
+
+/* ---------------------------------------------------------------- any theme */
+body.posa-themed .navbar-enhanced {
+  background-color: rgb(var(--v-theme-posa-navbar)) !important;
+  background-image: none !important;
+}
+body.posa-themed .v-application .cards,
+body.posa-themed .v-application .selection,
+body.posa-themed .v-application .control-panel-card,
+body.posa-themed .v-application .category-sidebar {
+  background: rgb(var(--v-theme-posa-panel)) !important;
+}
+body.posa-themed .v-application .cards .v-data-table,
+body.posa-themed .v-application .selection .v-data-table,
+body.posa-themed .v-application .cards .v-table,
+body.posa-themed .v-application .selection .v-table {
+  background: transparent;
+}
+
+/* ---------------------------------------------------------------- dark themes */
+body .v-theme--dark {
+  --posa-dark-text: rgb(var(--v-theme-on-surface));
+  --posa-dark-muted: rgba(var(--v-theme-on-surface), 0.7);
+  --posa-dark-line: rgba(var(--v-theme-on-surface), 0.14);
+}
+
+/* cards, dialogs, headers and action bars painted white / light grey */
+body .v-theme--dark .menu-card-compact,
+body .v-theme--dark .menu-header-compact,
+body .v-theme--dark .menu-list-compact,
+body .v-theme--dark .drawer-custom,
+body .v-theme--dark .calc-dialog-card,
+body .v-theme--dark .calc-header,
+body .v-theme--dark .calc-card,
+body .v-theme--dark .shortcuts-dialog-card,
+body .v-theme--dark .shortcuts-header,
+body .v-theme--dark .shortcuts-card,
+body .v-theme--dark .freeze-dialog-card,
+body .v-theme--dark .freeze-header,
+body .v-theme--dark .freeze-card,
+body .v-theme--dark .dialog-actions,
+body .v-theme--dark .dialog-actions-container,
+body .v-theme--dark .closing-dialog-card,
+body .v-theme--dark .closing-dialog-header,
+body .v-theme--dark .closing-dialog-content,
+body .v-theme--dark .drafts-dialog-card,
+body .v-theme--dark .drafts-dialog-header,
+body .v-theme--dark .drafts-dialog-content,
+body .v-theme--dark .rfid-dialog-card,
+body .v-theme--dark .rfid-dialog-header,
+body .v-theme--dark .rfid-dialog-content,
+body .v-theme--dark .opening-dialog-card,
+body .v-theme--dark .opening-dialog-header,
+body .v-theme--dark .opening-dialog-content,
+body .v-theme--dark .cancel-dialog-card,
+body .v-theme--dark .cancel-header,
+body .v-theme--dark .tax-selection-card,
+body .v-theme--dark .tax-header,
+body .v-theme--dark .confirm-header,
+body .v-theme--dark .expense-header,
+body .v-theme--dark .exchange-header,
+body .v-theme--dark .white-background,
+body .v-theme--dark .white-table,
+body .v-theme--dark .fd-room,
+body .v-theme--dark .bg-white,
+body .v-theme--dark .bg-grey-lighten-5,
+body .v-theme--dark .bg-grey-lighten-4,
+body .v-theme--dark .bg-grey-lighten-3 {
+  background: rgb(var(--v-theme-surface)) !important;
+  color: var(--posa-dark-text) !important;
+}
+
+/* tables: header rows and lines */
+body .v-theme--dark .v-table,
+body .v-theme--dark .v-data-table {
+  background: transparent;
+  color: var(--posa-dark-text);
+}
+body .v-theme--dark .v-table th,
+body .v-theme--dark .v-data-table th,
+body .v-theme--dark .v-data-table .v-data-table__th,
+body .v-theme--dark .enhanced-table-compact th,
+body .v-theme--dark .v-simple-table th {
+  background: rgba(var(--v-theme-primary), 0.16) !important;
+  color: var(--posa-dark-text) !important;
+}
+body .v-theme--dark .v-table td,
+body .v-theme--dark .v-data-table td,
+body .v-theme--dark .white-table td,
+body .v-theme--dark .paid-row td {
+  color: var(--posa-dark-text) !important;
+  border-color: var(--posa-dark-line) !important;
+}
+
+/* text painted dark grey / black */
+body .v-theme--dark .amount-value,
+body .v-theme--dark .currency-symbol,
+body .v-theme--dark .header-title,
+body .v-theme--dark .header-icon,
+body .v-theme--dark .section-icon,
+body .v-theme--dark .section-title-compact,
+body .v-theme--dark .message-text,
+body .v-theme--dark .info-row,
+body .v-theme--dark .drawer-company,
+body .v-theme--dark .drawer-icon,
+body .v-theme--dark .drawer-item-title,
+body .v-theme--dark .menu-header-text-compact,
+body .v-theme--dark .menu-item-title-compact,
+body .v-theme--dark .enhanced-checkbox .v-label,
+body .v-theme--dark .enhanced-btn-toggle .v-btn,
+body .v-theme--dark .form-header h4 {
+  color: var(--posa-dark-text) !important;
+}
+body .v-theme--dark .header-subtitle,
+body .v-theme--dark .menu-item-subtitle-compact,
+body .v-theme--dark .form-header p {
+  color: var(--posa-dark-muted) !important;
+}
+
+/* payment boxes keep their colour but with dark text that stays readable */
+body .v-theme--dark .change-box,
+body .v-theme--dark .credit-box,
+body .v-theme--dark .refund-box,
+body .v-theme--dark .due-box {
+  color: #1b1b1b !important;
+}
+
+/* labels of disabled / read-only fields (e.g. Delivery Charges Rate) */
+body .v-theme--dark .v-field--disabled .v-label,
+body .v-theme--dark .v-field--disabled input {
+  color: var(--posa-dark-muted) !important;
+  opacity: 1;
+}
+
+/* the cart row just added / changed (the light yellow tint is too bright) */
+body .v-theme--dark .posa-cart-table tr.posa-row-changed > td {
+  background-color: #5c4a12 !important;
+  color: #fff8e1 !important;
+}

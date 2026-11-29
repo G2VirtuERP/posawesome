@@ -6,6 +6,7 @@ import * as directives from "vuetify/directives";
 import { aliases, mdi } from "vuetify/iconsets/mdi";
 import "vuetify/styles";
 import "./pos_compat.css";
+import "./pos_theme.css";
 import PosDatePicker from "./components/PosDatePicker.vue";
 import OfflineStatus from "./components/OfflineStatus.vue";
 
@@ -24,6 +25,24 @@ export const POS_THEME = {
 		golden: "#A68C59",
 		badge: "#F5528C",
 		customPrimary: "#085294",
+		// POS Themes (POS Profile > Screen and Search > Themes): the panels, the
+		// Total box and the top bar. These are the standard look.
+		"posa-panel": "#FAFAFA",
+		"posa-total": "#FFEB3B",
+		"posa-navbar": "#FFFFFF",
+	},
+};
+
+// Base for dark POS Themes; a theme's own colours are laid over it.
+export const POS_DARK_THEME = {
+	dark: true,
+	colors: {
+		...POS_THEME.colors,
+		background: "#121212",
+		surface: "#1E1E1E",
+		"posa-panel": "#181818",
+		"posa-total": "#FBC02D",
+		"posa-navbar": "#1E1E1E",
 	},
 };
 
@@ -38,7 +57,7 @@ export function getVuetify() {
 		directives,
 		icons: { defaultSet: "mdi", aliases, sets: { mdi } },
 		locale: { locale: lang, fallback: "en", rtl: { [lang]: rtl } },
-		theme: { defaultTheme: "light", themes: { light: POS_THEME } },
+		theme: { defaultTheme: "light", themes: { light: POS_THEME, dark: POS_DARK_THEME } },
 		// Vuetify 2 look & feel defaults so the existing layouts keep their density
 		defaults: {
 			VTextField: { variant: "underlined", color: "primary" },

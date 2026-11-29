@@ -3,7 +3,7 @@
     <v-row v-show="!dialog">
       <v-col md="8" cols="12" class="pb-2 pr-0">
         <v-card
-          class="main mx-auto bg-grey-lighten-5 mt-3 p-3 pb-16 overflow-y-auto"
+          class="main mx-auto bg-posa-panel mt-3 p-3 pb-16 overflow-y-auto"
           style="max-height: 94vh; height: 94vh"
         >
           <Customer></Customer>
@@ -200,7 +200,7 @@
       </v-col>
       <v-col md="4" cols="12" class="pb-3">
         <v-card
-          class="invoices mx-auto bg-grey-lighten-5 mt-3 p-3"
+          class="invoices mx-auto bg-posa-panel mt-3 p-3"
           style="max-height: 94vh; height: 94vh"
         >
           <strong>

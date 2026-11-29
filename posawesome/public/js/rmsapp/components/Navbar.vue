@@ -231,6 +231,21 @@
                     </div>
                   </v-list-item>
                 </template>
+                <v-list-item
+                  @click="open_theme_picker"
+                  v-if="themes.enabled && themes.themes.length > 1"
+                  class="menu-item-compact secondary-action"
+                >
+                  <template #prepend>
+                    <div class="menu-icon-wrapper-compact info-icon">
+                      <v-icon color="white" size="16">mdi-palette</v-icon>
+                    </div>
+                  </template>
+                  <div class="menu-content-compact">
+                    <v-list-item-title class="menu-item-title-compact">{{ __('Theme') }}</v-list-item-title>
+                    <v-list-item-subtitle class="menu-item-subtitle-compact">{{ __('Colours of the POS') }}</v-list-item-subtitle>
+                  </div>
+                </v-list-item>
                 <v-divider class="menu-section-divider-compact"></v-divider>
                 <v-list-item
                   @click="close_shift_dialog"
@@ -341,17 +356,6 @@
                   <div class="menu-content-compact">
                     <v-list-item-title class="menu-item-title-compact">{{ __('About') }}</v-list-item-title>
                     <v-list-item-subtitle class="menu-item-subtitle-compact">{{ __('App information') }}</v-list-item-subtitle>
-                  </div>
-                </v-list-item>
-                <v-list-item @click="go_help" class="menu-item-compact neutral-action">
-                  <template #prepend>
-                    <div class="menu-icon-wrapper-compact neutral-icon">
-                      <v-icon color="white" size="16">mdi-book-open-variant</v-icon>
-                    </div>
-                  </template>
-                  <div class="menu-content-compact">
-                    <v-list-item-title class="menu-item-title-compact">{{ __('User Guide') }}</v-list-item-title>
-                    <v-list-item-subtitle class="menu-item-subtitle-compact">{{ __('User guide and documentation') }}</v-list-item-subtitle>
                   </div>
                 </v-list-item>
             </v-list>
@@ -519,6 +523,7 @@
     <PaidPaymentDialog ref="PaidPaymentDialog" />
     <AdvancePaymentDialog ref="advancePaymentDialog" />
     <CreatePurchaseDialog ref="createPurchaseDialog" />
+    <ThemePicker ref="themePicker" />
   </nav>
 </template>
 
@@ -527,6 +532,8 @@ import { evntBus } from '../bus';
 import PaidPaymentDialog from './PaidPaymentDialog.vue';
 import AdvancePaymentDialog from './AdvancePaymentDialog.vue';
 import CreatePurchaseDialog from './CreatePurchaseDialog.vue';
+import ThemePicker from '../../shared/components/ThemePicker.vue';
+import { themeState, load as loadThemes } from '../../shared/pos_theme.js';
 import offlinePos from '../../offline';
 import vfd, { vfdState } from '../../shared/vfd';
 import { openDialog as openQzPrinterDialog } from '../../offline/qz_print';
@@ -537,6 +544,7 @@ export default {
     PaidPaymentDialog,
     AdvancePaymentDialog,
     CreatePurchaseDialog,
+    ThemePicker,
   },
   data() {
     return {
@@ -547,6 +555,7 @@ export default {
       page: '',
       fav: true,
       menu: false,
+      themes: themeState,
       message: false,
       hints: true,
       menu_item: 0,
@@ -613,12 +622,15 @@ export default {
       return __('Customer display not connected. Click to choose its port.');
     },
     appBarColor() {
-      const theme = this.$vuetify && this.$vuetify.theme;
-      const current = theme && (theme.current && theme.current.value ? theme.current.value : theme.current);
-      return current && current.dark ? '#1e1e1e' : 'white';
+      // POS Themes: the top bar colour of the current theme (white in the standard look)
+      return 'posa-navbar';
     }
   },
   methods: {
+    open_theme_picker() {
+      this.menu = false;
+      this.$refs.themePicker && this.$refs.themePicker.show();
+    },
     openFullscreen() {
       if (!this.isFullscreen) {
         if (document.documentElement.requestFullscreen) {
@@ -713,14 +725,7 @@ export default {
     },
     go_about() {
       const win = window.open(
-        'https://www.g2virtu.com/p/rms.html',
-        '_blank'
-      );
-      win.focus();
-    },
-    go_help() {
-      const win = window.open(
-        'https://www.g2virtu.com/p/wikirms.html',
+        'https://www.g2virtu.com/2024/02/g2-rms.html',
         '_blank'
       );
       win.focus();
@@ -995,6 +1000,8 @@ print_last_invoice_old() {
       evntBus.$on('register_pos_profile', (data) => {
         this.pos_profile = data.pos_profile;
         const payments = { text: 'Payments', icon: 'mdi-cash-register' };
+        // POS Themes (POS Profile > Screen and Search > Themes); never blocks the POS
+        loadThemes(data.pos_profile).catch((e) => console.warn('[themes]', e));
         if (
           this.pos_profile.posa_use_pos_awesome_payments &&
           this.items.length !== 2

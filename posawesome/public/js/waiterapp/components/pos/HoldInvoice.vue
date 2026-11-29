@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card
-      class="selection mx-auto bg-grey-lighten-5"
+      class="selection mx-auto bg-posa-panel"
       style="max-height:80vh;height:80vh"
     >
       <v-card-text>

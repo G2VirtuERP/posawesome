@@ -11,7 +11,7 @@
     <MpesaPayments></MpesaPayments>
     <Variants></Variants>
     <OpeningDialog v-if="dialog" :dialog="dialog"></OpeningDialog>
-    <v-row v-show="!dialog" v-if="!pos_profile.posa_items_group_filter_on_right_side">
+    <v-row v-show="!dialog" v-if="!pos_profile.posa_items_group_filter_on_right_side" class="posa-split-row">
       <v-col
         v-show="!payment && !offers && !coupons && !holdinvoice && !submitedinvoice"
         xl="5"
@@ -20,6 +20,7 @@
         sm="5"
         cols="12"
         class="pos pr-0"
+        :style="sItems"
       >
         <ItemsSelector></ItemsSelector>
       </v-col>
@@ -31,6 +32,7 @@
         sm="5"
         cols="12"
         class="pos pr-0"
+        :style="sItems"
       >
         <PosOffers></PosOffers>
       </v-col>
@@ -42,6 +44,7 @@
         sm="5"
         cols="12"
         class="pos pr-0"
+        :style="sItems"
       >
         <PosCoupons></PosCoupons>
       </v-col>
@@ -53,6 +56,7 @@
         sm="5"
         cols="12"
         class="pos pr-0"
+        :style="sItems"
       >
         <Payments></Payments>
       </v-col>
@@ -64,6 +68,7 @@
         sm="5"
         cols="12"
         class="pos pr-0"
+        :style="sItems"
       >
         <HoldInvoice></HoldInvoice>
       </v-col>
@@ -75,14 +80,40 @@
         sm="5"
         cols="12"
         class="pos pr-0"
+        :style="sItems"
       >
         <SubmitedInvoice></SubmitedInvoice>
       </v-col>
-      <v-col xl="7" lg="7" md="7" sm="7" cols="12" class="pos">
+      <v-col xl="7" lg="7" md="7" sm="7" cols="12" class="pos" :style="sCart">
         <Invoice></Invoice>
       </v-col>
+      <div
+        v-if="splitOn"
+        class="posa-split-handle"
+        :class="{ dragging: split.dragging }"
+        :style="sHandle"
+        role="separator"
+        aria-orientation="vertical"
+        :aria-valuenow="Math.round(split.pct)"
+        aria-valuemin="30"
+        aria-valuemax="60"
+        tabindex="0"
+        :title="__('Drag to change the width. Double-click to reset.')"
+        @pointerdown="splitDrag"
+        @dblclick="splitReset"
+        @keydown="splitKey"
+      >
+        <button
+          type="button"
+          class="posa-split-swap"
+          :title="__('Swap sides')"
+          @pointerdown.stop
+          @dblclick.stop
+          @click.stop="splitSwap"
+        ><v-icon size="14">mdi-swap-horizontal</v-icon></button>
+      </div>
     </v-row>
-    <v-row v-show="!dialog" v-if="pos_profile.posa_items_group_filter_on_right_side">
+    <v-row v-show="!dialog" v-if="pos_profile.posa_items_group_filter_on_right_side" class="posa-split-row">
       <v-col
         v-show="!payment && !offers && !coupons && !holdinvoice && !submitedinvoice"
         xl="6"
@@ -91,6 +122,7 @@
         sm="6"
         cols="12"
         class="pos pr-0"
+        :style="sItems"
       >
         <ItemsSelector></ItemsSelector>
       </v-col>
@@ -102,6 +134,7 @@
         sm="6"
         cols="12"
         class="pos pr-0"
+        :style="sItems"
       >
         <PosOffers></PosOffers>
       </v-col>
@@ -113,6 +146,7 @@
         sm="6"
         cols="12"
         class="pos pr-0"
+        :style="sItems"
       >
         <PosCoupons></PosCoupons>
       </v-col>
@@ -124,6 +158,7 @@
         sm="6"
         cols="12"
         class="pos pr-0"
+        :style="sItems"
       >
         <Payments></Payments>
       </v-col>
@@ -135,6 +170,7 @@
         sm="6"
         cols="12"
         class="pos pr-0"
+        :style="sItems"
       >
         <HoldInvoice></HoldInvoice>
       </v-col>
@@ -146,12 +182,38 @@
         sm="6"
         cols="12"
         class="pos pr-0"
+        :style="sItems"
       >
         <SubmitedInvoice></SubmitedInvoice>
       </v-col>
-      <v-col xl="6" lg="6" md="6" sm="6" cols="12" class="pos">
+      <v-col xl="6" lg="6" md="6" sm="6" cols="12" class="pos" :style="sCart">
         <Invoice></Invoice>
       </v-col>
+      <div
+        v-if="splitOn"
+        class="posa-split-handle"
+        :class="{ dragging: split.dragging }"
+        :style="sHandle"
+        role="separator"
+        aria-orientation="vertical"
+        :aria-valuenow="Math.round(split.pct)"
+        aria-valuemin="30"
+        aria-valuemax="60"
+        tabindex="0"
+        :title="__('Drag to change the width. Double-click to reset.')"
+        @pointerdown="splitDrag"
+        @dblclick="splitReset"
+        @keydown="splitKey"
+      >
+        <button
+          type="button"
+          class="posa-split-swap"
+          :title="__('Swap sides')"
+          @pointerdown.stop
+          @dblclick.stop
+          @click.stop="splitSwap"
+        ><v-icon size="14">mdi-swap-horizontal</v-icon></button>
+      </div>
     </v-row>
   </div>
 </template>
@@ -182,6 +244,7 @@ import * as printWindow from '../../../offline/print_window';
 import { serverCall, NetworkError } from '../../../offline/network';
 import SmDialogs from '../../../shared/supermarket/SmDialogs.vue';
 import { load as smLoad } from '../../../shared/supermarket/service.js';
+import * as panelSplit from '../../../shared/panel_split.js';
 
 export default {
   // keep-alive in Home.vue matches on the component name (Vue 3 no longer uses the tag)
@@ -196,6 +259,8 @@ export default {
       coupons: false,
       holdinvoice: false,
       submitedinvoice: false,
+      // adjustable panel width (POS Profile > Screen and Search)
+      split: panelSplit.newSplitState(),
     };
   },
 
@@ -222,6 +287,18 @@ export default {
   },
 
   computed: {
+    splitOn() {
+      return panelSplit.active(this.split);
+    },
+    sItems() {
+      return panelSplit.itemsStyle(this.split);
+    },
+    sCart() {
+      return panelSplit.cartStyle(this.split);
+    },
+    sHandle() {
+      return panelSplit.handleStyle(this.split);
+    },
     offlineCatalogVersion() {
       return offlineState.catalogVersion;
     },
@@ -242,9 +319,26 @@ export default {
     },
   },
   methods: {
+    splitDrag(e) {
+      panelSplit.startDrag(this.split, e);
+    },
+    splitReset() {
+      panelSplit.reset(this.split);
+    },
+    splitKey(e) {
+      panelSplit.key(this.split, e);
+    },
+    splitSwap() {
+      panelSplit.swap(this.split);
+    },
     register(data) {
       this.pos_profile = data.pos_profile;
       this.pos_opening_shift = data.pos_opening_shift;
+      try {
+        panelSplit.configure(this.split, data.pos_profile);
+      } catch (e) {
+        console.warn("panel width", e); // never block the POS
+      }
       // customer pole display (VFD): configured from the POS Profile
       try {
         vfd.configure(data.pos_profile);
@@ -464,7 +558,11 @@ export default {
       });
     });
   },
+  created() {
+    this._splitUnwatch = panelSplit.watchWidth(this.split);
+  },
   beforeUnmount() {
+    if (this._splitUnwatch) this._splitUnwatch();
     evntBus.$off('close_opening_dialog');
     evntBus.$off('register_pos_data');
     evntBus.$off('LoadPosProfile');
@@ -478,4 +576,67 @@ export default {
 };
 </script>
 
-<style scoped></style>
+<style scoped>
+/* adjustable panel width: the handle on the border between the panels */
+.posa-split-row {
+  position: relative;
+}
+.posa-split-handle {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  width: 12px;
+  z-index: 4;
+  cursor: col-resize;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+}
+.posa-split-handle::before {
+  content: "";
+  width: 4px;
+  height: 48px;
+  border-radius: 2px;
+  background: rgba(var(--v-theme-primary), 0.35);
+  transition: background 0.15s, height 0.15s;
+}
+.posa-split-handle:hover::before,
+.posa-split-handle:focus-visible::before,
+.posa-split-handle.dragging::before {
+  background: rgb(var(--v-theme-primary));
+  height: 96px;
+}
+.posa-split-handle:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+}
+.posa-split-swap {
+  position: absolute;
+  top: calc(50% + 56px);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--v-theme-primary), 0.5);
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-primary));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.posa-split-handle:hover .posa-split-swap,
+.posa-split-handle:focus-within .posa-split-swap {
+  opacity: 1;
+}
+</style>
+<style>
+/* no text selection or iframe stealing the pointer while dragging */
+body.posa-split-dragging,
+body.posa-split-dragging * {
+  user-select: none !important;
+  cursor: col-resize !important;
+}
+</style>

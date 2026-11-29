@@ -27,7 +27,7 @@ var POSA_GUIDE = [
 	// ============================================================ GETTING STARTED
 	{
 		id: "overview", s: "start", t: "What is POS G2Virtu", roles: ["owner", "manager", "cashier", "captain", "kitchen", "store"],
-		lead: "POS G2Virtu is the point of sale of ERPNext for shops, supermarkets and restaurants. Every sale becomes a Sales Invoice in ERPNext, so stock, accounts and reports are always up to date.",
+		lead: "POS G2Virtu is the point of sale of G2ERP for shops, supermarkets and restaurants. Every sale becomes a Sales Invoice in G2ERP, so stock, accounts and reports are always up to date.",
 		where: ["Desk > **POS G2Virtu** (apps screen or sidebar)."],
 		use: [
 			"**RMS Terminal** (`/desk/rmsapp`): the till for retail, supermarket and restaurant counters.",
@@ -42,7 +42,7 @@ var POSA_GUIDE = [
 	},
 	{
 		id: "roles", s: "start", t: "Who does what (roles)", roles: ["owner", "manager"],
-		lead: "Give each person only what they need. The POS reads the user's ERPNext roles and the users listed on the POS Profile.",
+		lead: "Give each person only what they need. The POS reads the user's G2ERP roles and the users listed on the POS Profile.",
 		use: [
 			"**Owner / System Manager**: everything, including POS Profiles, certificates and setup.",
 			"**Store Manager (Sales Manager)**: offers, deals, approvals, closing shifts, Till Monitor, dashboard and reports. Give them a **POS Manager PIN** if approvals are on.",
@@ -200,7 +200,7 @@ var POSA_GUIDE = [
 			"The navbar chip shows invoices waiting / failed; failed ones can be retried or exported.",
 		],
 		handle: [
-			["An offline invoice failed.", "Open the chip, read the error (stock, price, closed shift), fix it in ERPNext, then Retry. Back office sees them in POS Offline Invoice."],
+			["An offline invoice failed.", "Open the chip, read the error (stock, price, closed shift), fix it in G2ERP, then Retry. Back office sees them in POS Offline Invoice."],
 			["The till shows old prices.", "Check the till is online; prices update within seconds. Reload if the chip shows sync errors."],
 		],
 		tips: ["Keep the POS tab open. To start the till without the server, switch on the PWA (next article)."],
@@ -216,6 +216,31 @@ var POSA_GUIDE = [
 			["\"The server cannot be reached\" page instead of the POS.", "This device never opened the POS online since the PWA was switched on. Connect once and open it."],
 			["Turn it off.", "Untick it; each device removes it at its next start."],
 		],
+	},
+	{
+		id: "screen-themes", s: "offline", t: "Screen layout and themes", roles: ["owner", "manager", "cashier"],
+		lead: "Let each cashier set the width of the items panel and the cart, and choose the colours of the POS.",
+		where: [
+			"POS Profile > **Screen and Search** > **Adjustable Panel Width**.",
+			"POS Profile > **Screen and Search** > **Themes**: Enable POS Themes, Default Theme, Themes Users Can Choose.",
+			"Themes: **POS Theme** list. Changes: **POS Theme Log**.",
+		],
+		setup: [
+			"Adjustable Panel Width: tick it and save. Nothing changes until a user drags the handle.",
+			"Themes: tick **Enable POS Themes**. Optionally choose a **Default Theme** for the store and the **Themes Users Can Choose** (empty = all).",
+			"23 themes come ready (Default is the standard look). To make your own, open a theme and **Duplicate** it, then change its colours; the preview shows the result.",
+		],
+		use: [
+			"Drag the handle between the items panel and the cart. Double-click it to go back to the standard width, use the arrow keys, or the ⇄ button to swap the two sides. The width is kept for each user on each till.",
+			"Menu > **Theme**: tap a theme to try it, then **Save**. Cancel goes back. The choice follows the user to every till and works offline.",
+		],
+		handle: [
+			["A standard theme cannot be changed.", "Standard themes are restored by each update. Duplicate it and change the copy."],
+			["Who changed the theme?", "POS Theme Log lists every change with user, POS Profile, till, old and new theme."],
+			["Back to the old look.", "Choose **Default**, or untick Enable POS Themes on the POS Profile."],
+			["The panels are too narrow on a small screen.", "The handle keeps at least 30 % for items and 40 % for the cart; on phones the panels stack and the handle is hidden."],
+		],
+		links: [["POS Theme", ["List", "POS Theme"]], ["POS Theme Log", ["List", "POS Theme Log"]]],
 	},
 	{
 		id: "qz-tray", s: "offline", t: "QZ Tray: silent receipt printing and cash drawer", roles: ["owner"],
@@ -474,7 +499,7 @@ var POSA_GUIDE = [
 		id: "profile-map", s: "admin", t: "POS Profile: where each setting is", roles: ["owner", "manager"],
 		lead: "The POS Profile has tabs in the order you set a till up.",
 		use: [
-			"**Details / Accounting / POS Configurations / More Info**: ERPNext basics, accounts, users, print format.",
+			"**Details / Accounting / POS Configurations / More Info**: G2ERP basics, accounts, users, print format.",
 			"**POS Selling**: cart, rates and discounts, payments and credit.",
 			"**Returns and Exchange**: returns, item exchange.",
 			"**Customers and Orders**: customers, sales orders, delivery charges.",
@@ -505,7 +530,7 @@ var POSA_GUIDE = [
 		handle: [
 			["The POS G2Virtu workspace shows shortcuts but no cards.", "Run `bench --site <site> execute posawesome.posawesome.workspace_links.check`; then `bench --site <site> migrate` removes broken links."],
 			["The till is slow to start.", "The first start downloads the catalogue; later starts use the kept copy. Keep Enable Offline Mode on."],
-			["Sales are missing in ERPNext.", "Check the navbar chip and POS Offline Invoice for invoices waiting or failed."],
+			["Sales are missing in G2ERP.", "Check the navbar chip and POS Offline Invoice for invoices waiting or failed."],
 			["A change in the POS Profile does not show on the till.", "Reload the POS page on the till."],
 			["An error message with a long traceback.", "Copy it (the error report of the desk) and send it to your support with the time and the till."],
 		],

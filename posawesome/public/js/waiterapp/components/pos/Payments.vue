@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card
-      class="selection mx-auto bg-grey-lighten-5 pa-1"
+      class="selection mx-auto bg-posa-panel pa-1"
       style="max-height: 76vh; height: 76vh"
     >
       <v-progress-linear
@@ -69,7 +69,7 @@
               variant="outlined"
               color="primary"
               :label="frappe._('Paid Change')"
-              bg-color="yellow"
+              bg-color="posa-total"
               v-model="paid_change"
               @update:model-value="set_paid_change()"
               :prefix="currencySymbol(invoice_doc.currency)"

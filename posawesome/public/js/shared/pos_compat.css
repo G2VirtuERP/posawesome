@@ -34,3 +34,16 @@ body.posa-fullscreen .main-section > .posa-root {
   width: 100% !important;
   max-width: 100% !important;
 }
+
+/* POS Themes, dark themes: the POS background (the rest is in pos_theme.css) */
+.v-theme--dark.v-application,
+.v-theme--dark .v-application {
+  background: rgb(var(--v-theme-background));
+}
+/* the desk page behind the POS while a dark theme is on */
+body.posa-theme-dark,
+body.posa-theme-dark .page-container,
+body.posa-theme-dark .main-section,
+body.posa-theme-dark .layout-main-section {
+  background: rgb(var(--v-theme-background)) !important;
+}

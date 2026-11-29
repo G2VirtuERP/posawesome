@@ -1,0 +1,233 @@
+{
+ "actions": [],
+ "creation": "2026-11-26 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "theme_name",
+  "is_dark",
+  "disabled",
+  "column_break_t1",
+  "is_standard",
+  "sort_order",
+  "description",
+  "section_colours",
+  "primary_color",
+  "secondary_color",
+  "accent_color",
+  "success_color",
+  "column_break_c4",
+  "info_color",
+  "warning_color",
+  "error_color",
+  "background_color",
+  "column_break_c8",
+  "surface_color",
+  "panel_color",
+  "total_color",
+  "navbar_color",
+  "section_preview",
+  "preview_html"
+ ],
+ "fields": [
+  {
+   "fieldname": "theme_name",
+   "fieldtype": "Data",
+   "label": "Theme Name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "bold": 1
+  },
+  {
+   "fieldname": "is_dark",
+   "fieldtype": "Check",
+   "label": "Dark Theme",
+   "default": "0",
+   "in_list_view": 1,
+   "description": "Dark backgrounds with light text."
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled",
+   "default": "0",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_t1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "is_standard",
+   "fieldtype": "Check",
+   "label": "Standard",
+   "default": "0",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_standard_filter": 1,
+   "description": "Comes with POS G2Virtu and is restored by each update. Use Duplicate to make your own version."
+  },
+  {
+   "fieldname": "sort_order",
+   "fieldtype": "Int",
+   "label": "Sort Order",
+   "default": "100"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "section_colours",
+   "fieldtype": "Section Break",
+   "label": "Colours"
+  },
+  {
+   "fieldname": "primary_color",
+   "fieldtype": "Color",
+   "label": "Primary",
+   "reqd": 1,
+   "description": "Buttons, links, highlights and the selected row."
+  },
+  {
+   "fieldname": "secondary_color",
+   "fieldtype": "Color",
+   "label": "Secondary",
+   "reqd": 1,
+   "description": "Return button and secondary chips."
+  },
+  {
+   "fieldname": "accent_color",
+   "fieldtype": "Color",
+   "label": "Accent",
+   "reqd": 1,
+   "description": "Hold Sale button and accent chips."
+  },
+  {
+   "fieldname": "success_color",
+   "fieldtype": "Color",
+   "label": "Success",
+   "reqd": 1,
+   "description": "Check Out / Pay button and Online chip."
+  },
+  {
+   "fieldname": "column_break_c4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "info_color",
+   "fieldtype": "Color",
+   "label": "Info",
+   "reqd": 1,
+   "description": "Customer screen button and information messages."
+  },
+  {
+   "fieldname": "warning_color",
+   "fieldtype": "Color",
+   "label": "Warning",
+   "reqd": 1,
+   "description": "Resume button, Items Discounts and warnings."
+  },
+  {
+   "fieldname": "error_color",
+   "fieldtype": "Color",
+   "label": "Error",
+   "reqd": 1,
+   "description": "Cancel button, deletes and errors."
+  },
+  {
+   "fieldname": "background_color",
+   "fieldtype": "Color",
+   "label": "Page Background",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_c8",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "surface_color",
+   "fieldtype": "Color",
+   "label": "Cards and Dialogs",
+   "reqd": 1
+  },
+  {
+   "fieldname": "panel_color",
+   "fieldtype": "Color",
+   "label": "Panels",
+   "reqd": 1,
+   "description": "Background of the items, cart and payment panels."
+  },
+  {
+   "fieldname": "total_color",
+   "fieldtype": "Color",
+   "label": "Total Box",
+   "reqd": 1,
+   "description": "Background of the Total box."
+  },
+  {
+   "fieldname": "navbar_color",
+   "fieldtype": "Color",
+   "label": "Top Bar",
+   "reqd": 1,
+   "description": "Background of the POS top bar."
+  },
+  {
+   "fieldname": "section_preview",
+   "fieldtype": "Section Break",
+   "label": "Preview"
+  },
+  {
+   "fieldname": "preview_html",
+   "fieldtype": "HTML",
+   "label": "Preview"
+  }
+ ],
+ "links": [],
+ "modified": "2026-11-26 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "POSAwesome",
+ "name": "POS Theme",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Sales User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1
+  }
+ ],
+ "sort_field": "sort_order",
+ "sort_order": "ASC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "field:theme_name",
+ "naming_rule": "By fieldname",
+ "title_field": "theme_name",
+ "allow_rename": 1
+}

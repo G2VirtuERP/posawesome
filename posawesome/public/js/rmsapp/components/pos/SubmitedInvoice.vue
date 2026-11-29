@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-card class="selection mx-auto bg-grey-lighten-5" style="max-height: 80vh; height: 80vh">
+    <v-card class="selection mx-auto bg-posa-panel" style="max-height: 80vh; height: 80vh">
       <v-row class="my-0 px-2 py-1 overflow-y-auto">
         <v-col class="pb-0 mb-2">
           <v-text-field

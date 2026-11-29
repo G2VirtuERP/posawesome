@@ -152,6 +152,21 @@
                 </v-list-item>
 
 
+                <v-list-item
+                  @click="open_theme_picker"
+                  v-if="themes.enabled && themes.themes.length > 1"
+                  class="menu-item-compact secondary-action"
+                >
+                  <template #prepend>
+                    <div class="menu-icon-wrapper-compact info-icon">
+                      <v-icon color="white" size="16">mdi-palette</v-icon>
+                    </div>
+                  </template>
+                  <div class="menu-content-compact">
+                    <v-list-item-title class="menu-item-title-compact">{{ __('Theme') }}</v-list-item-title>
+                    <v-list-item-subtitle class="menu-item-subtitle-compact">{{ __('Colours of the POS') }}</v-list-item-subtitle>
+                  </div>
+                </v-list-item>
                 <v-divider class="menu-section-divider-compact"></v-divider>
                 <v-divider class="menu-section-divider-compact"></v-divider>
                 <v-list-item @click="logOut" class="menu-item-compact danger-action">
@@ -240,6 +255,7 @@
       </v-card>
     </v-dialog>
     <AdvancePaymentDialog ref="advancePaymentDialog" />
+    <ThemePicker ref="themePicker" />
     <CreatePurchaseDialog ref="createPurchaseDialog" />
   </nav>
 </template>
@@ -248,11 +264,14 @@
 import { evntBus } from '../bus';
 import AdvancePaymentDialog from './AdvancePaymentDialog.vue';
 import CreatePurchaseDialog from './CreatePurchaseDialog.vue';
+import ThemePicker from '../../shared/components/ThemePicker.vue';
+import { themeState, load as loadThemes } from '../../shared/pos_theme.js';
 
 export default {
   components: {
     AdvancePaymentDialog,
     CreatePurchaseDialog,
+    ThemePicker,
   },
   data() {
     return {
@@ -260,6 +279,7 @@ export default {
       mini: true,
       item: 0,
       items: [{ text: 'POS', icon: 'mdi-network-pos' }],
+      themes: themeState,
       page: '',
       fav: true,
       menu: false,
@@ -286,10 +306,14 @@ export default {
   },
   computed: {
     appBarColor() {
-      return this.$vuetify?.theme?.global?.current?.dark ? '#1e1e1e' : 'white';
+      // POS Themes: the top bar colour of the current theme (white in the standard look)
+      return 'posa-navbar';
     }
   },
   methods: {
+    open_theme_picker() {
+      this.$refs.themePicker && this.$refs.themePicker.show();
+    },
     openFullscreen() {
       if (!this.isFullscreen) {
         if (document.documentElement.requestFullscreen) {
@@ -560,6 +584,8 @@ print_last_invoice_old() {
       });
       evntBus.$on('register_pos_profile', (data) => {
         this.pos_profile = data.pos_profile;
+        // POS Themes (POS Profile > Screen and Search > Themes); never blocks the POS
+        loadThemes(data.pos_profile).catch((e) => console.warn('[themes]', e));
         const payments = { text: 'Payments', icon: 'mdi-cash-register' };
         if (
           this.pos_profile.posa_use_pos_awesome_payments &&

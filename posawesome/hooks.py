@@ -355,6 +355,7 @@ after_migrate = [
 # auto_cancel_exempted_doctypes = ["Auto Repeat"]
 
 fixtures = [
+    {"doctype": "POS Theme", "filters": [["is_standard", "=", 1]]},
     {
         # every Custom Field shipped in fixtures/custom_field.json (POS Profile / Sales
         # Invoice fields taken from the live v14 site's Customize Form, plus the v16
@@ -517,6 +518,12 @@ fixtures = [
                     "POS Profile-posa_scale_validate_check_digit",
                     "POS Profile-posa_vfd_section",
                     "POS Profile-posa_help_tab",
+                    "POS Profile-posa_resizable_panels",
+                    "POS Profile-posa_themes_section",
+                    "POS Profile-posa_enable_themes",
+                    "POS Profile-posa_themes_col",
+                    "POS Profile-posa_default_theme",
+                    "POS Profile-posa_allowed_themes",
                     "POS Profile-posa_print_same_window",
                     "POS Profile-posa_sm6_section",
                     "POS Profile-posa_sm_till_monitor",
