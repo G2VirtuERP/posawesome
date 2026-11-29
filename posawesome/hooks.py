@@ -517,6 +517,7 @@ fixtures = [
                     "POS Profile-posa_scale_validate_check_digit",
                     "POS Profile-posa_vfd_section",
                     "POS Profile-posa_help_tab",
+                    "POS Profile-posa_print_same_window",
                     "POS Profile-posa_sm6_section",
                     "POS Profile-posa_sm_till_monitor",
                     "POS Profile-posa_sm_dashboard",

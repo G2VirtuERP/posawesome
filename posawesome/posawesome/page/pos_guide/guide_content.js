@@ -27,7 +27,7 @@ var POSA_GUIDE = [
 	// ============================================================ GETTING STARTED
 	{
 		id: "overview", s: "start", t: "What is POS G2Virtu", roles: ["owner", "manager", "cashier", "captain", "kitchen", "store"],
-		lead: "POS G2Virtu is the point of sale of ERP for shops, supermarkets and restaurants. Every sale becomes a Sales Invoice in ERP, so stock, accounts and reports are always up to date.",
+		lead: "POS G2Virtu is the point of sale of ERPNext for shops, supermarkets and restaurants. Every sale becomes a Sales Invoice in ERPNext, so stock, accounts and reports are always up to date.",
 		where: ["Desk > **POS G2Virtu** (apps screen or sidebar)."],
 		use: [
 			"**RMS Terminal** (`/desk/rmsapp`): the till for retail, supermarket and restaurant counters.",
@@ -42,7 +42,7 @@ var POSA_GUIDE = [
 	},
 	{
 		id: "roles", s: "start", t: "Who does what (roles)", roles: ["owner", "manager"],
-		lead: "Give each person only what they need. The POS reads the user's ERP roles and the users listed on the POS Profile.",
+		lead: "Give each person only what they need. The POS reads the user's ERPNext roles and the users listed on the POS Profile.",
 		use: [
 			"**Owner / System Manager**: everything, including POS Profiles, certificates and setup.",
 			"**Store Manager (Sales Manager)**: offers, deals, approvals, closing shifts, Till Monitor, dashboard and reports. Give them a **POS Manager PIN** if approvals are on.",
@@ -172,6 +172,7 @@ var POSA_GUIDE = [
 		use: ["**Submit & Print** prints at once; **Print Last Invoice** reprints.", "Menu > **QZ Tray Printer** chooses the printer of this computer and makes a test print."],
 		handle: [
 			["The browser print window opens every time.", "Set up QZ Tray (Offline and Devices > QZ Tray) and tick Use QZ Tray for Silent Print."],
+			["Printing opens a new tab or a second app window.", "Tick **Print in the Same Window** (Printing and FBR tab): the print dialog opens over the POS. It is always on when the POS is installed as an app."],
 			["The printer is out of paper.", "The till asks whether to print with the browser instead, so a sale is never printed twice."],
 		],
 		links: [["Print Format list", ["List", "Print Format"]]],
@@ -199,7 +200,7 @@ var POSA_GUIDE = [
 			"The navbar chip shows invoices waiting / failed; failed ones can be retried or exported.",
 		],
 		handle: [
-			["An offline invoice failed.", "Open the chip, read the error (stock, price, closed shift), fix it in ERP, then Retry. Back office sees them in POS Offline Invoice."],
+			["An offline invoice failed.", "Open the chip, read the error (stock, price, closed shift), fix it in ERPNext, then Retry. Back office sees them in POS Offline Invoice."],
 			["The till shows old prices.", "Check the till is online; prices update within seconds. Reload if the chip shows sync errors."],
 		],
 		tips: ["Keep the POS tab open. To start the till without the server, switch on the PWA (next article)."],
@@ -473,7 +474,7 @@ var POSA_GUIDE = [
 		id: "profile-map", s: "admin", t: "POS Profile: where each setting is", roles: ["owner", "manager"],
 		lead: "The POS Profile has tabs in the order you set a till up.",
 		use: [
-			"**Details / Accounting / POS Configurations / More Info**: ERP basics, accounts, users, print format.",
+			"**Details / Accounting / POS Configurations / More Info**: ERPNext basics, accounts, users, print format.",
 			"**POS Selling**: cart, rates and discounts, payments and credit.",
 			"**Returns and Exchange**: returns, item exchange.",
 			"**Customers and Orders**: customers, sales orders, delivery charges.",
@@ -504,7 +505,7 @@ var POSA_GUIDE = [
 		handle: [
 			["The POS G2Virtu workspace shows shortcuts but no cards.", "Run `bench --site <site> execute posawesome.posawesome.workspace_links.check`; then `bench --site <site> migrate` removes broken links."],
 			["The till is slow to start.", "The first start downloads the catalogue; later starts use the kept copy. Keep Enable Offline Mode on."],
-			["Sales are missing in ERP.", "Check the navbar chip and POS Offline Invoice for invoices waiting or failed."],
+			["Sales are missing in ERPNext.", "Check the navbar chip and POS Offline Invoice for invoices waiting or failed."],
 			["A change in the POS Profile does not show on the till.", "Reload the POS page on the till."],
 			["An error message with a long traceback.", "Copy it (the error report of the desk) and send it to your support with the time and the till."],
 		],

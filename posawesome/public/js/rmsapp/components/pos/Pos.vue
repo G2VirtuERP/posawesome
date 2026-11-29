@@ -178,6 +178,7 @@ import SubmitedInvoice from './SubmitedInvoice.vue';
 import offlinePos, { offlineState } from '../../../offline';
 import vfd from '../../../shared/vfd';
 import * as qzPrint from '../../../offline/qz_print';
+import * as printWindow from '../../../offline/print_window';
 import { serverCall, NetworkError } from '../../../offline/network';
 import SmDialogs from '../../../shared/supermarket/SmDialogs.vue';
 import { load as smLoad } from '../../../shared/supermarket/service.js';
@@ -249,6 +250,13 @@ export default {
         vfd.configure(data.pos_profile);
       } catch (e) {
         console.warn("pole display", e); // never block the POS
+      }
+      // print in the same window (POS Profile, always in the installed app);
+      // installed before QZ Tray so QZ still takes its documents first
+      try {
+        printWindow.init(data.pos_profile);
+      } catch (e) {
+        console.warn("print window", e); // never block the POS
       }
       // QZ Tray silent / raw receipt printing: configured from the POS Profile
       try {

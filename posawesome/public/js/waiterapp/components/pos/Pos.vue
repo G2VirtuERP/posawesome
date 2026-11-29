@@ -105,6 +105,7 @@
 <script>
 import { evntBus } from '../../bus';
 import offlinePos from '../../../offline';
+import * as printWindow from '../../../offline/print_window';
 
 // Fine dining: the waiter app works offline when the POS Profile asks for it
 // (Waiter App Works Offline + Enable Offline Mode). Otherwise nothing changes.
@@ -214,6 +215,12 @@ check_opening_entry() {
         // Success
         this.pos_profile = data.pos_profile;
         this.pos_opening_shift = data.pos_opening_shift;
+        // print in the same window (POS Profile, always in the installed app)
+        try {
+          printWindow.init(data.pos_profile);
+        } catch (e) {
+          console.warn('print window', e); // never block the POS
+        }
 
         this.get_offers(this.pos_profile.name);
 
