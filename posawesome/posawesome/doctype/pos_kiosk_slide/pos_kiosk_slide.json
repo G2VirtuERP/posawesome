@@ -176,7 +176,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-25 18:00:00.000000",
+ "modified": "2026-12-01 06:00:00.000000",
  "modified_by": "Administrator",
  "module": "POSAwesome",
  "name": "POS Kiosk Slide",
@@ -187,5 +187,6 @@
  "states": [],
  "track_changes": 1,
  "istable": 1,
- "editable_grid": 0
+ "editable_grid": 0,
+ "description": "A slide, video or item on a customer screen, with when it is shown."
 }

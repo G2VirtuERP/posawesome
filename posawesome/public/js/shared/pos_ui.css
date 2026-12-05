@@ -1,0 +1,40 @@
+/* My Settings: screen preferences of the user (shared/ui_prefs.js sets the
+   body classes). Without a class nothing here applies: the standard look. */
+
+/* top bar: icon only / text only */
+body.posa-navLabels-icon .navbar-enhanced .posa-nav-label {
+  display: none !important;
+}
+body.posa-navLabels-icon .navbar-enhanced .v-chip .v-icon--start {
+  margin-inline: -2px !important;
+}
+body.posa-navLabels-text .navbar-enhanced .posa-nav-ico {
+  display: none !important;
+}
+
+/* buttons in the POS screens and their dialogs (icon buttons keep their shape) */
+body.posa-btnShape-rounded .v-application .v-btn:not(.v-btn--icon),
+body.posa-btnShape-rounded .v-overlay-container .v-btn:not(.v-btn--icon) {
+  border-radius: 10px !important;
+}
+body.posa-btnShape-pill .v-application .v-btn:not(.v-btn--icon),
+body.posa-btnShape-pill .v-overlay-container .v-btn:not(.v-btn--icon) {
+  border-radius: 999px !important;
+}
+body.posa-btnShape-square .v-application .v-btn:not(.v-btn--icon),
+body.posa-btnShape-square .v-overlay-container .v-btn:not(.v-btn--icon) {
+  border-radius: 0 !important;
+}
+body.posa-btnCase-normal .v-application .v-btn,
+body.posa-btnCase-normal .v-overlay-container .v-btn {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+body.posa-btnShadow-flat .v-application .v-btn,
+body.posa-btnShadow-flat .v-overlay-container .v-btn {
+  box-shadow: none !important;
+}
+body.posa-btnShadow-raised .v-application .v-btn:not(.v-btn--variant-text):not(.v-btn--variant-plain),
+body.posa-btnShadow-raised .v-overlay-container .v-btn:not(.v-btn--variant-text):not(.v-btn--variant-plain) {
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22) !important;
+}

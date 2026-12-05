@@ -64,6 +64,26 @@ function set_custom_rfid_number_filter(frm) {
     });
 }
 
+// ---- journal entry series choices (gen_closing.py)
+// POS Profile > Shift and Cash: the Settlement / Cash Transfer journal series
+// can be any naming series of Journal Entry on this site.
+frappe.ui.form.on("POS Profile", {
+    refresh(frm) {
+        if (!frm.fields_dict.series_settlement_accounts && !frm.fields_dict.series_transfer_cash) return;
+        frappe.model.with_doctype("Journal Entry", () => {
+            const df = frappe.meta.get_docfield("Journal Entry", "naming_series");
+            const series = String((df && df.options) || "").split("\n").map((s) => s.trim()).filter(Boolean);
+            ["series_settlement_accounts", "series_transfer_cash"].forEach((fn) => {
+                if (!frm.fields_dict[fn]) return;
+                const cur = frm.doc[fn];
+                const opts = [""].concat(series);
+                if (cur && !opts.includes(cur)) opts.push(cur); // keep a value saved before
+                frm.set_df_property(fn, "options", opts.join("\n"));
+            });
+        });
+    },
+});
+// ---- end journal entry series choices
 
 // ----------------------------------------------------------------- Help tab
 // Purpose and usage of POS Profile, shown in the Help tab (HTML field posa_pos_profile_help).
@@ -98,9 +118,9 @@ function posa_pos_profile_help_content() {
                         <li>{{__("POS Selling: cart and item options, rate and discount permissions, partial payment, credit sale and customer credit.")}}</li>
                         <li>{{__("Returns and Exchange: returns, item exchange / replacement, refund and manager approval.")}}</li>
                         <li>{{__("Customers and Orders: customer options, gift coupons, sales orders and delivery charges.")}}</li>
-                        <li>{{__("Screen and Search: screen layout, search and camera scanning, cache and background submit.")}}</li>
-                        <li>{{__("Shift and Cash: closing options, closing denominations, cash mode of payment for expenses, POS payments.")}}</li>
-                        <li>{{__("Printing and FBR: closing and expense print formats, QZ Tray silent printing, FBR integration (only printed invoices are sent).")}}</li>
+                        <li>{{__("Screen and Search: screen layout, Adjustable Panel Width, POS Themes, Default Language, search and camera scanning, cache and background submit.")}}</li>
+                        <li>{{__("Shift and Cash: closing options (Submit Closing Shift from POS: off = Close Shift saves the closing as a draft for a manager to submit, on = it is submitted at once), closing denominations, cash mode of payment for expenses, Settlement and Cash Transfer journal series, POS payments.")}}</li>
+                        <li>{{__("Printing and FBR: closing and expense print formats, Print in the Same Window, the Confirm Payment buttons (first button, Submit & Print without FBR), QZ Tray silent printing, FBR integration (only printed invoices are sent).")}}</li>
                         <li>{{__("Restaurant and KDS: KOT on each save, order types, service zones, captains, buffet and Fine Dining (guests, seats, modifiers, courses, void / comp, pre-bill).")}}</li>
                         <li>{{__("Offline and Devices: offline mode, weighing-scale barcodes and the customer pole display (VFD).")}}</li>
                         <li>{{__("Supermarket: retail features of the RMS POS, each with its own checkbox (manager PIN approval, voids with reason, cash drawer, cash pickup, X / Z reports, blind close, training mode, quick keys, weighing and scale, qty x scan, GS1 barcodes, hotkeys, deals, time offers, reduced-price labels, savings on the receipt, gift cards, wallet QR, card approval codes, e-receipts, loyalty display, age check, shelf-edge labels, stock count, receiving, stock requests, low stock).")}}</li>

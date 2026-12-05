@@ -492,3 +492,369 @@ function calculateCashTotals_cash(frm) {
         }
     }
 }
+
+// ---- Settlement and Transfer Cash Amount (submitted closing shifts) ----
+frappe.ui.form.on("POS Closing Shift", {
+    refresh(frm) {
+        if (frm.doc.docstatus !== 1) return;
+
+        if (frm.doc.cash_transfer_journal_entry) {
+            frm.add_custom_button(
+                __("View Cash Transfer Journal Entry"),
+                () => {
+                    frappe.set_route(
+                        "Form",
+                        "Journal Entry",
+                        frm.doc.cash_transfer_journal_entry
+                    );
+                },
+                __("Settlement")
+            );
+        } else {
+            frm.add_custom_button(
+                __("Transfer Cash Amount"),
+                () => {
+                    open_cash_transfer_dialog(frm);
+                },
+                __("Settlement")
+            );
+        }
+    }
+});
+
+
+function open_cash_transfer_dialog(frm) {
+    frappe.call({
+        method: "posawesome.posawesome.doctype.pos_closing_shift.pos_closing_shift.get_closing_cash_transfer_data",
+        args: {
+            closing_shift: frm.doc.name
+        },
+        freeze: true,
+        callback(r) {
+            if (!r.message) return;
+
+            if (r.message.journal_entry) {
+                frappe.msgprint(
+                    __("Cash Transfer Journal Entry already exists: {0}", [
+                        r.message.journal_entry
+                    ])
+                );
+                frm.reload_doc();
+                return;
+            }
+
+            let data = r.message;
+
+            let dialog = new frappe.ui.Dialog({
+                title: __("Transfer Cash Amount"),
+                fields: [
+                    {
+                        fieldtype: "Section Break",
+                        label: __("Source Details")
+                    },
+                    {
+                        fieldtype: "Data",
+                        fieldname: "cash_mode",
+                        label: __("Source Mode of Payment"),
+                        read_only: 1,
+                        default: data.cash_mode
+                    },
+                    {
+                        fieldtype: "Link",
+                        fieldname: "source_account",
+                        label: __("Source Account"),
+                        options: "Account",
+                        read_only: 1,
+                        default: data.source_account
+                    },
+                    {
+                        fieldtype: "Currency",
+                        fieldname: "available_amount",
+                        label: __("Available Cash Amount"),
+                        read_only: 1,
+                        default: data.available_amount
+                    },
+                    {
+                        fieldtype: "Section Break",
+                        label: __("Transfer Details")
+                    },
+                    {
+                        fieldtype: "Link",
+                        fieldname: "target_account",
+                        label: __("Destination Cash/Bank Account"),
+                        options: "Account",
+                        reqd: 1,
+                        get_query() {
+                            return {
+                                filters: {
+                                    company: data.company,
+                                    is_group: 0
+                                }
+                            };
+                        }
+                    },
+                    {
+                        fieldtype: "Currency",
+                        fieldname: "transfer_amount",
+                        label: __("Transfer Amount"),
+                        reqd: 1,
+                        default: data.available_amount
+                    },
+                    {
+                        fieldtype: "Small Text",
+                        fieldname: "remarks",
+                        label: __("Remarks"),
+                        read_only: 1,
+                        default:
+                            `POS Closing Shift: ${data.closing_shift}\n` +
+                            `User: ${data.user}\n` +
+                            `Posting Date: ${data.posting_date}`
+                    }
+                ],
+                primary_action_label: __("Create Journal Entry"),
+                primary_action(values) {
+                    if (!values.target_account) {
+                        frappe.msgprint(
+                            __("Please select destination account.")
+                        );
+                        return;
+                    }
+
+                    if (
+                        flt(values.transfer_amount) <= 0 ||
+                        flt(values.transfer_amount) > flt(data.available_amount)
+                    ) {
+                        frappe.msgprint(
+                            __("Transfer amount must be greater than zero and cannot exceed available cash.")
+                        );
+                        return;
+                    }
+
+                    frappe.call({
+                        method: "posawesome.posawesome.doctype.pos_closing_shift.pos_closing_shift.create_closing_cash_transfer",
+                        args: {
+                            closing_shift: frm.doc.name,
+                            target_account: values.target_account,
+                            transfer_amount: values.transfer_amount
+                        },
+                        freeze: true,
+                        freeze_message: __("Creating Cash Transfer..."),
+                        callback(res) {
+                            if (res.message) {
+                                dialog.hide();
+
+                                frappe.show_alert({
+                                    message: __(
+                                        "Cash Transfer Journal Entry {0} created successfully.",
+                                        [res.message]
+                                    ),
+                                    indicator: "green"
+                                });
+
+                                frm.reload_doc();
+                            }
+                        }
+                    });
+                }
+            });
+
+            dialog.show();
+        }
+    });
+}
+
+frappe.ui.form.on("POS Closing Shift", {
+    refresh(frm) {
+        if (frm.doc.docstatus === 1) {
+            if (frm.doc.settlement_journal_entry) {
+                frm.add_custom_button(
+                    __("View Settlement Journal Entry"),
+                    () => {
+                        frappe.set_route(
+                            "Form",
+                            "Journal Entry",
+                            frm.doc.settlement_journal_entry
+                        );
+                    },
+                    __("Settlement")
+                );
+            } else {
+                frm.add_custom_button(
+                    __("Create Settlement Journal Entry"),
+                    () => {
+                        show_settlement_dialog(frm);
+                    },
+                    __("Settlement")
+                );
+            }
+        }
+    }
+});
+
+
+function show_settlement_dialog(frm) {
+    frappe.call({
+        method: "posawesome.posawesome.doctype.pos_closing_shift.pos_closing_shift.get_closing_settlement_data",
+        args: {
+            closing_shift: frm.doc.name
+        },
+        freeze: true,
+        freeze_message: __("Loading settlement details..."),
+        callback(r) {
+            if (!r.message) return;
+
+            if (r.message.journal_entry) {
+                frappe.msgprint({
+                    title: __("Already Settled"),
+                    message: __(
+                        "Journal Entry {0} already exists.",
+                        [
+                            `<a href="/app/journal-entry/${encodeURIComponent(r.message.journal_entry)}">${frappe.utils.escape_html(r.message.journal_entry)}</a>`
+                        ]
+                    ),
+                    indicator: "blue"
+                });
+                frm.reload_doc();
+                return;
+            }
+
+            let rows = r.message.rows || [];
+
+            if (!rows.length) {
+                frappe.msgprint(
+                    __("No outstanding payment differences found.")
+                );
+                return;
+            }
+
+            let html = `
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Payment Mode</th>
+                                <th>Difference</th>
+                                <th>Type</th>
+                                <th>Settlement Account</th>
+                                <th>Settlement Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            rows.forEach((row, index) => {
+                html += `
+                    <tr>
+                        <td>${frappe.utils.escape_html(row.mode_of_payment)}</td>
+                        <td>${format_currency(row.difference, frm.doc.currency)}</td>
+                        <td>
+                            <span class="${row.type === "Shortage" ? "text-danger" : "text-success"}">
+                                ${row.type}
+                            </span>
+                        </td>
+                        <td>${frappe.utils.escape_html(row.settlement_account)}</td>
+                        <td>
+                            <input
+                                type="number"
+                                class="form-control settlement-amount"
+                                data-index="${index}"
+                                min="0"
+                                max="${Math.abs(row.difference)}"
+                                step="0.01"
+                                value="${Math.abs(row.difference)}"
+                            />
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-muted">
+                    ${__("Only non-zero differences are displayed.")}
+                </div>
+            `;
+
+            let dialog = new frappe.ui.Dialog({
+                title: __("POS Closing Settlement"),
+                size: "extra-large",
+                fields: [
+                    {
+                        fieldtype: "HTML",
+                        fieldname: "settlement_table"
+                    }
+                ],
+                primary_action_label: __("Create Journal Entry"),
+                primary_action() {
+                    let settlement_rows = [];
+
+                    let valid = true;
+
+                    dialog.$wrapper.find(".settlement-amount").each(function () {
+                        let index = cint($(this).attr("data-index"));
+                        let amount = flt($(this).val());
+
+                        if (
+                            amount < 0 ||
+                            amount > Math.abs(rows[index].difference)
+                        ) {
+                            frappe.msgprint(
+                                __("Invalid settlement amount for {0}", [
+                                    rows[index].mode_of_payment
+                                ])
+                            );
+                            valid = false;
+                            return false;
+                        }
+
+                        if (amount > 0) {
+                            settlement_rows.push({
+                                mode_of_payment: rows[index].mode_of_payment,
+                                settlement_amount: amount
+                            });
+                        }
+                    });
+
+                    if (!valid) return;
+
+                    if (!settlement_rows.length) {
+                        frappe.msgprint(
+                            __("Please enter at least one settlement amount.")
+                        );
+                        return;
+                    }
+
+                    frappe.call({
+                        method: "posawesome.posawesome.doctype.pos_closing_shift.pos_closing_shift.create_closing_settlement_journal",
+                        args: {
+                            closing_shift: frm.doc.name,
+                            settlement_rows: JSON.stringify(settlement_rows)
+                        },
+                        freeze: true,
+                        freeze_message: __("Creating Journal Entry..."),
+                        callback(res) {
+                            if (res.message) {
+                                dialog.hide();
+
+                                frappe.show_alert({
+                                    message: __(
+                                        "Settlement Journal Entry {0} created successfully.",
+                                        [res.message]
+                                    ),
+                                    indicator: "green"
+                                });
+
+                                frm.reload_doc();
+                            }
+                        }
+                    });
+                }
+            });
+
+            dialog.fields_dict.settlement_table.$wrapper.html(html);
+            dialog.show();
+        }
+    });
+}

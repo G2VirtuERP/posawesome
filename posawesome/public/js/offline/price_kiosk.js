@@ -460,7 +460,7 @@ export class PriceKiosk {
 	offersFor(item, limit = 2) {
 		// an offer can list several item codes, groups or brands
 		return this.offersToday()
-			.filter((o) => offerMatchesItem(o, item))
+			.filter((o) => o.offer !== 'Add Charge Item' && offerMatchesItem(o, item))
 			.slice(0, limit);
 	}
 

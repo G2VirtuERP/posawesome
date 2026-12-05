@@ -149,7 +149,7 @@
    "link_fieldname": "reference_name"
   }
  ],
- "modified": "2026-02-15 01:52:10.748435",
+ "modified": "2026-12-01 06:00:00.000000",
  "modified_by": "Administrator",
  "module": "POSAwesome",
  "name": "POS Expense Invoice",
@@ -177,5 +177,6 @@
  "sort_field": "modified",
  "sort_order": "ASC",
  "states": [],
- "track_changes": 1
+ "track_changes": 1,
+ "description": "Expenses paid from the POS during a shift, booked to their accounts."
 }

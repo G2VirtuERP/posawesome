@@ -701,7 +701,7 @@
       </v-dialog>
 
       <!-- Enter in a payment amount: confirm, then Submit or Submit & Print -->
-      <v-dialog v-model="confirm_print_dialog" max-width="580" persistent>
+      <v-dialog v-model="confirm_print_dialog" :max-width="confirm_buttons.length > 2 ? 780 : 580" persistent>
         <div @keydown.enter="ignore_enter_repeat">
           <v-card v-if="invoice_doc" elevation="8" class="confirm-dialog-card">
             <v-card-title class="confirm-header pa-6">
@@ -833,27 +833,19 @@
 
             <v-divider></v-divider>
             <v-card-actions class="dialog-actions-container">
+              <!-- order and the no-FBR button: POS Profile > Printing and FBR -->
               <v-btn
-                ref="confirm_submit_btn"
-                color="primary"
+                v-for="(b, bi) in confirm_buttons"
+                :key="b.id"
+                :ref="(el) => { if (bi === 0) confirm_first_el = el; }"
                 variant="flat"
-                class="pos-action-btn submit-only-btn"
+                class="pos-action-btn"
+                :class="b.cls"
                 size="large"
-                @click="confirm_submit"
+                @click="b.go"
               >
-                <v-icon start>mdi-check-circle-outline</v-icon>
-                {{ __("Submit") }}
-              </v-btn>
-              <v-btn
-                ref="confirm_print_btn"
-                color="success"
-                variant="flat"
-                class="pos-action-btn submit-action-btn"
-                size="large"
-                @click="confirm_submit_print"
-              >
-                <v-icon start>mdi-printer-check</v-icon>
-                {{ __("Submit & Print") }}
+                <v-icon start>{{ b.icon }}</v-icon>
+                {{ b.label }}
               </v-btn>
               <v-btn
                 color="error"
@@ -1262,7 +1254,7 @@ export default {
             //   }
             //   vm.load_print_page();
             // }
-              if (vm.pos_profile.allow_fbr_on_submit) {
+              if (vm.pos_profile.allow_fbr_on_submit && !invoice_doc.posa_no_fbr) {
                 // ? Call Python function before printing
                 frappe.call({
                   method: "posawesome.events.sales_invoice.submit_to_fbr",
@@ -1362,7 +1354,7 @@ export default {
       this.focus_confirm_button();
     },
     focus_confirm_button(tries = 10) {
-      const btn = this.$refs.confirm_submit_btn;
+      const btn = this.confirm_first_el;
       const el = btn && (btn.$el || btn);
       if (!el || !el.offsetParent) {
         if (tries > 0) setTimeout(() => this.focus_confirm_button(tries - 1), 50);
@@ -1383,6 +1375,13 @@ export default {
     },
     confirm_submit_print() {
       this.confirm_print_dialog = false;
+      this.submit(undefined, false, true);
+    },
+    // print the receipt but never send this sale to FBR (marked on the invoice,
+    // so a reprint later does not send it either)
+    confirm_submit_print_nofbr() {
+      this.confirm_print_dialog = false;
+      if (this.invoice_doc) this.invoice_doc.posa_no_fbr = 1;
       this.submit(undefined, false, true);
     },
     cancel_confirm() {
@@ -1815,6 +1814,23 @@ export default {
   },
 
   computed: {
+    // Confirm Payment buttons: Submit, Submit & Print and (POS Profile) Submit &
+    // Print without FBR; the profile's First Button comes first and has the focus.
+    confirm_buttons() {
+      const p = this.pos_profile || {};
+      const fbrOn = !!Number(p.allow_fbr_on_submit || 0);
+      const list = [
+        { id: "submit", label: __("Submit"), icon: "mdi-check-circle-outline", cls: "submit-only-btn", go: this.confirm_submit },
+        { id: "print", label: __("Submit & Print"), icon: "mdi-printer-check", cls: "submit-action-btn", go: this.confirm_submit_print },
+      ];
+      if (fbrOn && Number(p.posa_allow_print_without_fbr || 0)) {
+        list.push({ id: "nofbr", label: __("Submit & Print without FBR"), icon: "mdi-printer-off-outline", cls: "nofbr-action-btn", go: this.confirm_submit_print_nofbr });
+      }
+      const want = { "Submit & Print": "print", "Submit & Print without FBR": "nofbr" }[p.posa_confirm_first_button] || "submit";
+      const at = list.findIndex((b) => b.id === want);
+      if (at > 0) list.unshift(list.splice(at, 1)[0]);
+      return list;
+    },
     // Payment lines shown in the confirmation (modes with an amount).
     confirm_payments() {
       if (!this.invoice_doc || !this.invoice_doc.payments) return [];
@@ -2256,6 +2272,9 @@ export default {
 }
 .cancel-action-btn {
   background: linear-gradient(135deg, #d32f2f 0%, #c62828 100%) !important;
+}
+.nofbr-action-btn {
+  background: linear-gradient(135deg, #6d4c41 0%, #5d4037 100%) !important;
 }
 /* the focused button (Enter presses it) stands out */
 .pos-action-btn:focus-visible,

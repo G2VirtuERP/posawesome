@@ -188,7 +188,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-26 04:00:00.000000",
+ "modified": "2026-12-01 06:00:00.000000",
  "modified_by": "Administrator",
  "module": "POSAwesome",
  "name": "POS Coupon",
@@ -247,5 +247,6 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "title_field": "coupon_code",
- "track_changes": 1
+ "track_changes": 1,
+ "description": "A coupon code that unlocks an offer, for one customer or for anyone, with its validity and uses."
 }

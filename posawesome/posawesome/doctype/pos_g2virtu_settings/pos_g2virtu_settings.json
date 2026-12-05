@@ -1,0 +1,92 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 03:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "brand_section",
+  "brand_prefix",
+  "brand_name",
+  "column_break_b1",
+  "brand_logo",
+  "logo_width",
+  "brand_preview",
+  "help_tab",
+  "pos_g2virtu_settings_help"
+ ],
+ "fields": [
+  {
+   "fieldname": "brand_section",
+   "fieldtype": "Section Break",
+   "label": "POS Brand",
+   "description": "The name and logo on the top bar of the POS and the waiter app. Empty fields keep the standard RMS G2Virtu brand."
+  },
+  {
+   "fieldname": "brand_prefix",
+   "fieldtype": "Data",
+   "label": "Brand Name (First Part)",
+   "description": "Shown light, e.g. RMS"
+  },
+  {
+   "fieldname": "brand_name",
+   "fieldtype": "Data",
+   "label": "Brand Name (Second Part)",
+   "description": "Shown bold, e.g. G2Virtu"
+  },
+  {
+   "fieldname": "column_break_b1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "brand_logo",
+   "fieldtype": "Attach Image",
+   "label": "Logo",
+   "description": "Square picture, PNG or SVG. Must be a public file."
+  },
+  {
+   "fieldname": "logo_width",
+   "fieldtype": "Int",
+   "label": "Logo Width (px)",
+   "default": "32",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "brand_preview",
+   "fieldtype": "HTML",
+   "label": "Preview"
+  },
+  {
+   "fieldname": "help_tab",
+   "fieldtype": "Tab Break",
+   "label": "Help"
+  },
+  {
+   "fieldname": "pos_g2virtu_settings_help",
+   "fieldtype": "HTML",
+   "label": "POS G2Virtu Settings Help"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-01 06:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "POSAwesome",
+ "name": "POS G2Virtu Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "issingle": 1,
+ "description": "The brand name and logo shown at the top of the POS."
+}

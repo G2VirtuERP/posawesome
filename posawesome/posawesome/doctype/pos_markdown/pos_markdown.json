@@ -168,7 +168,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-26 20:00:00.000000",
+ "modified": "2026-12-01 06:00:00.000000",
  "modified_by": "Administrator",
  "module": "POSAwesome",
  "name": "POS Markdown",
@@ -226,5 +226,6 @@
  "autoname": "format:MD-{YY}{MM}-{#####}",
  "naming_rule": "Expression",
  "is_submittable": 1,
- "title_field": "item_name"
+ "title_field": "item_name",
+ "description": "A price reduction for short-dated or damaged stock, with labels to print and track."
 }

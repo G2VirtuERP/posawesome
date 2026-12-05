@@ -62,7 +62,11 @@
   "total_quantity",
   "section_break_14",
   "taxes",
-  "amended_from"
+  "amended_from",
+  "posa_settlement_section",
+  "settlement_journal_entry",
+  "posa_settlement_col",
+  "cash_transfer_journal_entry"
  ],
  "fields": [
   {
@@ -410,11 +414,41 @@
    "read_only": 1,
    "options": "currency",
    "description": "Counted cash minus expected cash (negative = short)"
+  },
+  {
+   "fieldname": "posa_settlement_section",
+   "fieldtype": "Section Break",
+   "label": "Settlement",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "settlement_journal_entry",
+   "fieldtype": "Link",
+   "options": "Journal Entry",
+   "label": "Settlement Journal Entry",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1,
+   "description": "Made by Settlement > Create Settlement Journal Entry: books the shortage or excess of each payment method."
+  },
+  {
+   "fieldname": "posa_settlement_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cash_transfer_journal_entry",
+   "fieldtype": "Link",
+   "options": "Journal Entry",
+   "label": "Cash Transfer Journal Entry",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1,
+   "description": "Made by Settlement > Transfer Cash Amount: moves the counted cash to a cash or bank account."
   }
  ],
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-26 20:00:00.000000",
+ "modified": "2026-12-02 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "POSAwesome",
  "name": "POS Closing Shift",
@@ -466,5 +500,6 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "track_changes": 1
+ "track_changes": 1,
+ "description": "The end of a cashier's shift: sales, payments, expenses and the counted cash against what was expected."
 }

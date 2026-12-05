@@ -109,7 +109,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-26 16:00:00.000000",
+ "modified": "2026-12-01 06:00:00.000000",
  "modified_by": "Administrator",
  "module": "POSAwesome",
  "name": "POS Guest Feedback",
@@ -152,5 +152,6 @@
  "track_changes": 1,
  "autoname": "format:FB-{YY}{MM}-{#####}",
  "naming_rule": "Expression",
- "title_field": "guest_name"
+ "title_field": "guest_name",
+ "description": "A guest's rating of food, service and ambience for a bill."
 }

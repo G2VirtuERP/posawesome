@@ -81,7 +81,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-26 04:00:00.000000",
+ "modified": "2026-12-01 06:00:00.000000",
  "modified_by": "Administrator",
  "module": "POSAwesome",
  "name": "POS Course",
@@ -124,5 +124,6 @@
  "autoname": "field:course_name",
  "naming_rule": "By fieldname",
  "title_field": "course_name",
- "quick_entry": 0
+ "quick_entry": 0,
+ "description": "A course of a meal, like starters or mains, so dishes can be held and sent to the kitchen in order."
 }

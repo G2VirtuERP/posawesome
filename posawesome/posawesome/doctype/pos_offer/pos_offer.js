@@ -29,7 +29,7 @@ frappe.ui.form.on('POS Offer', {
 	discount_amount: (frm) => refresh_item_rows(frm),
 	discount_percentage: (frm) => refresh_item_rows(frm),
 	validate: function (frm) {
-		if (frm.doc.apply_on === 'Transaction') {
+		if (frm.doc.apply_on === 'Transaction' && frm.doc.offer !== 'Add Charge Item') {
 			if (!frm.doc.min_amt > 0) {
 				frappe.throw("Min Amount most be more then zero");
 			}
@@ -90,7 +90,8 @@ const controllers = (frm) => {
 	frm.toggle_display('offer_brands', multi && frm.doc.apply_on === 'Brand');
 	frm.toggle_reqd('offer_brands', multi && frm.doc.apply_on === 'Brand');
 
-	frm.toggle_reqd('min_amt', frm.doc.apply_on === 'Transaction');
+	const charge = frm.doc.offer === 'Add Charge Item';
+	frm.toggle_reqd('min_amt', frm.doc.apply_on === 'Transaction' && !charge);
 	frm.toggle_display('show_item_details', ['Item Code', 'Item Group', 'Brand'].includes(frm.doc.apply_on));
 
 	frm.toggle_display('apply_for_section', frm.doc.offer === 'Give Product');
@@ -111,9 +112,10 @@ const controllers = (frm) => {
 	frm.toggle_display('given_qty', frm.doc.offer === 'Give Product');
 	frm.toggle_reqd('given_qty', frm.doc.offer === 'Give Product');
 
-	frm.toggle_display('price_discount_scheme_section', frm.doc.offer !== 'Loyalty Point');
-	frm.toggle_display('discount_type', frm.doc.offer !== 'Loyalty Point');
-	frm.toggle_reqd('discount_type', frm.doc.offer !== 'Loyalty Point');
+	// Add Charge Item has no discount: the charge rate is in its own section.
+	frm.toggle_display('price_discount_scheme_section', frm.doc.offer !== 'Loyalty Point' && !charge);
+	frm.toggle_display('discount_type', frm.doc.offer !== 'Loyalty Point' && !charge);
+	frm.toggle_reqd('discount_type', frm.doc.offer !== 'Loyalty Point' && !charge);
 
 	frm.toggle_display('rate', frm.doc.discount_type === 'Rate');
 	frm.toggle_reqd('rate', frm.doc.discount_type === 'Rate');
@@ -138,9 +140,9 @@ const controllers = (frm) => {
 	}
 
 	if (frm.doc.apply_on === 'Transaction') {
-		frm.set_df_property('offer', 'options', ['', 'Give Product', 'Grand Total', 'Loyalty Point']);
+		frm.set_df_property('offer', 'options', ['', 'Give Product', 'Grand Total', 'Loyalty Point', 'Add Charge Item']);
 	} else {
-		frm.set_df_property('offer', 'options', ['', 'Item Price', 'Give Product', 'Grand Total', 'Loyalty Point']);
+		frm.set_df_property('offer', 'options', ['', 'Item Price', 'Give Product', 'Grand Total', 'Loyalty Point', 'Add Charge Item']);
 	}
 
 	if (frm.doc.apply_type === 'Item Group' && frm.doc.offer === 'Give Product' && !frm.doc.replace_item && !frm.doc.replace_cheapest_item) {
@@ -188,6 +190,10 @@ const set_filters = (frm) => {
 			}
 		};
 	});
+	['charge_include_groups', 'charge_exclude_groups'].forEach((table) => {
+		if (!frm.fields_dict[table]) return;
+		frm.set_query('item_group', table, () => ({ filters: { is_group: 0 } }));
+	});
 	frm.set_query('item_group', 'offer_item_groups', function () {
 		return {
 			filters: {
@@ -224,6 +230,23 @@ const fill_lists = (frm) => {
 // Item details for the person making the offer: Current TP, MRP, sale rate
 // and the margin before and after the offer. Information only.
 // ---------------------------------------------------------------------------
+
+// "Items" button on an item group row (offer item groups and the charge
+// item's included / not included groups): the popup for that group only.
+frappe.ui.form.on('POS Offer Item Group', {
+	show_items: (frm, cdt, cdn) => {
+		const row = locals[cdt][cdn];
+		if (!row.item_group) {
+			frappe.msgprint(__('Select an Item Group first.'));
+			return;
+		}
+		show_item_details(frm, {
+			method: 'posawesome.posawesome.doctype.pos_offer.pos_offer.preview_group_items',
+			args: { doc: frm.doc, item_group: row.item_group },
+			title: __('Items in {0}', [row.item_group]),
+		});
+	},
+});
 
 frappe.ui.form.on('POS Offer Item', {
 	item_code: (frm, cdt, cdn) => refresh_item_rows(frm, [locals[cdt][cdn]]),
@@ -277,15 +300,15 @@ const refresh_item_rows = (frm, rows) => {
 	}, 300);
 };
 
-const show_item_details = (frm) => {
+const show_item_details = (frm, opts = {}) => {
 	frappe.call({
-		method: 'posawesome.posawesome.doctype.pos_offer.pos_offer.preview_items',
-		args: { doc: frm.doc },
+		method: opts.method || 'posawesome.posawesome.doctype.pos_offer.pos_offer.preview_items',
+		args: opts.args || { doc: frm.doc },
 		freeze: true,
 		callback: (r) => {
 			const data = r.message || { rows: [], total: 0 };
 			const d = new frappe.ui.Dialog({
-				title: __('Items in this offer') + ` (${data.total})`,
+				title: (opts.title || __('Items in this offer')) + ` (${data.total})`,
 				size: 'extra-large',
 				fields: [
 					{ fieldtype: 'Data', fieldname: 'search', label: __('Search barcode, code or name') },
@@ -389,6 +412,7 @@ function posa_pos_offer_help_content() {
                         <li><b>{{__("Repeat For Every Min Quantity")}}</b> - {{__("One offer for buy 10 get 1, buy 20 get 2, buy 30 get 3 and so on: Min Quantity 10, Given Quantity 1, tick Repeat For Every Min Quantity. The free quantity follows the cart as the cashier adds or removes items. Max Free Quantity (optional) caps the free quantity per invoice. Not used with Replace Same Item / Replace Cheapest Item; leave Max Quantity empty.")}}</li>
                         <li><b>{{__("Grand Total")}}</b> - {{__("Discount on the whole bill when the bill meets Min / Max Amount (Apply On = Transaction).")}}</li>
                         <li><b>{{__("Loyalty Point")}}</b> - {{__("Gives Loyalty Points of the chosen Loyalty Program instead of a discount.")}}</li>
+                        <li><b>{{__("Add Charge Item")}}</b> - {{__("Adds a charge line, e.g. Service Charges, at the end of the cart instead of a discount: the Charge Item (a sales item in the POS item list) at the Charge Rate (0 = its selling price). Its qty is the Total Qty or the No. of Items of the items the offer applies to (all items for Transaction) times Charge Qty per Unit, and it follows the cart. Charge Item Groups: only items of the Included Item Groups count (empty = every group); items of the Not Included Item Groups never count. It is added only while Min Quantity, Min Amount and Min No. of Items are met by the counted items, and removed when they are not. Not shown on the price checker. The Items button on an item group row shows the items of that group.")}}</li>
                     </ul>
                 </td>
             </tr>

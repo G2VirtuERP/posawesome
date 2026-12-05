@@ -11,9 +11,9 @@
         class="text-secondary nav-icon"
       ></v-app-bar-nav-icon>
       <v-img
-        src="/assets/posawesome/js/rmsapp/components/pos/pos.png"
-        alt="POS Awesome"
-        max-width="32"
+        :src="brand.logo"
+        :alt="brand.prefix + brand.name"
+        :max-width="brand.logoWidth"
         class="mx-2"
       ></v-img>
       <v-toolbar-title
@@ -21,17 +21,17 @@
         class="text-h6 font-weight-bold text-primary navbar-title"
         style="cursor: pointer; text-decoration: none;"
       >
-        <span class="font-weight-light brand-pos">RMS</span>
-        <span class="brand-awesome">G2Virtu</span>
+        <span class="font-weight-light brand-pos">{{ brand.prefix }}</span>
+        <span class="brand-awesome">{{ brand.name }}</span>
       </v-toolbar-title>
 
       <v-spacer></v-spacer>
 
       <!-- Calculator Button with Tooltip -->
       <div class="profile-section mx-1" @click="openCalculator">
-        <v-chip color="warning" variant="outlined" class="profile-chip">
-          <v-icon color="warning" start @click="openCalculator">mdi-calculator</v-icon>
-          Calculator
+        <v-chip color="warning" :variant="navVariant" class="profile-chip">
+          <v-icon class="posa-nav-ico" color="warning" start @click="openCalculator">mdi-calculator</v-icon>
+          <span class="posa-nav-label">{{ __("Calculator") }}</span>
         </v-chip>
       </div>
 
@@ -114,10 +114,10 @@
         <span v-else>Exit Fullscreen</span>
       </v-tooltip>
 
-      <div class="profile-section mx-1">
-        <v-chip color="primary" variant="outlined" class="profile-chip">
-          <v-icon start>mdi-account-circle</v-icon>
-          {{ pos_profile.name }}
+      <div class="profile-section mx-1" @click="open_my_settings('profile')" :title="__('My Settings')">
+        <v-chip color="primary" :variant="navVariant" class="profile-chip">
+          <v-icon class="posa-nav-ico" start>mdi-account-circle</v-icon>
+          <span class="posa-nav-label">{{ pos_profile.name }}</span>
         </v-chip>
       </div>
 
@@ -152,6 +152,17 @@
                 </v-list-item>
 
 
+                <v-list-item @click="open_my_settings('profile')" class="menu-item-compact secondary-action">
+                  <template #prepend>
+                    <div class="menu-icon-wrapper-compact info-icon">
+                      <v-icon color="white" size="16">mdi-account-cog</v-icon>
+                    </div>
+                  </template>
+                  <div class="menu-content-compact">
+                    <v-list-item-title class="menu-item-title-compact">{{ __('My Settings') }}</v-list-item-title>
+                    <v-list-item-subtitle class="menu-item-subtitle-compact">{{ __('Profile, password, theme, keys') }}</v-list-item-subtitle>
+                  </div>
+                </v-list-item>
                 <v-list-item
                   @click="open_theme_picker"
                   v-if="themes.enabled && themes.themes.length > 1"
@@ -256,6 +267,7 @@
     </v-dialog>
     <AdvancePaymentDialog ref="advancePaymentDialog" />
     <ThemePicker ref="themePicker" />
+    <MySettings ref="mySettings" />
     <CreatePurchaseDialog ref="createPurchaseDialog" />
   </nav>
 </template>
@@ -266,12 +278,16 @@ import AdvancePaymentDialog from './AdvancePaymentDialog.vue';
 import CreatePurchaseDialog from './CreatePurchaseDialog.vue';
 import ThemePicker from '../../shared/components/ThemePicker.vue';
 import { themeState, load as loadThemes } from '../../shared/pos_theme.js';
+import MySettings from '../../shared/components/MySettings.vue';
+import { applyProfileDefault as applyLanguageDefault } from '../../shared/pos_i18n.js';
+import { uiState, loadPrefs, brand as posBrand } from '../../shared/ui_prefs.js';
 
 export default {
   components: {
     AdvancePaymentDialog,
     CreatePurchaseDialog,
     ThemePicker,
+    MySettings,
   },
   data() {
     return {
@@ -280,6 +296,8 @@ export default {
       item: 0,
       items: [{ text: 'POS', icon: 'mdi-network-pos' }],
       themes: themeState,
+      ui: uiState,
+      brand: posBrand(),
       page: '',
       fav: true,
       menu: false,
@@ -305,12 +323,18 @@ export default {
     };
   },
   computed: {
+    navVariant() {
+      return (this.ui.prefs && this.ui.prefs.navStyle) || 'outlined';
+    },
     appBarColor() {
       // POS Themes: the top bar colour of the current theme (white in the standard look)
       return 'posa-navbar';
     }
   },
   methods: {
+    open_my_settings(section = 'profile') {
+      this.$refs.mySettings && this.$refs.mySettings.show(section, this.pos_profile && this.pos_profile.name);
+    },
     open_theme_picker() {
       this.$refs.themePicker && this.$refs.themePicker.show();
     },
@@ -586,6 +610,8 @@ print_last_invoice_old() {
         this.pos_profile = data.pos_profile;
         // POS Themes (POS Profile > Screen and Search > Themes); never blocks the POS
         loadThemes(data.pos_profile).catch((e) => console.warn('[themes]', e));
+        loadPrefs();
+        applyLanguageDefault(data.pos_profile);
         const payments = { text: 'Payments', icon: 'mdi-cash-register' };
         if (
           this.pos_profile.posa_use_pos_awesome_payments &&

@@ -190,7 +190,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-26 20:00:00.000000",
+ "modified": "2026-12-01 06:00:00.000000",
  "modified_by": "Administrator",
  "module": "POSAwesome",
  "name": "POS Approval Log",
@@ -224,5 +224,6 @@
  "autoname": "format:APR-{YY}{MM}-{#####}",
  "naming_rule": "Expression",
  "title_field": "action",
- "in_create": 1
+ "in_create": 1,
+ "description": "A manager approval at the POS, like a discount, price change or void, with who asked and who approved."
 }

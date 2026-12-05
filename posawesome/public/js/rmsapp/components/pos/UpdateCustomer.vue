@@ -5,16 +5,21 @@
       max-width="600px"
       @click:outside="clear_customer"
     >
-      <v-card>
-        <v-card-title>
-          <span v-if="customer_id" class="text-h5 text-primary">{{
-            __('Update Customer')
-          }}</span>
-          <span v-else class="text-h5 text-primary">{{
-            __('Create Customer')
-          }}</span>
+      <v-card elevation="8" class="posa-dlg posa-dlg--primary">
+        <v-card-title class="posa-dlg-header pa-6">
+          <div class="header-content">
+            <div class="header-icon-wrapper">
+              <v-icon class="header-icon" size="40">{{ customer_id ? 'mdi-account-edit' : 'mdi-account-plus' }}</v-icon>
+            </div>
+            <div class="header-text">
+              <h3 class="header-title">{{ customer_id ? __('Update Customer') : __('Create Customer') }}</h3>
+              <p class="header-subtitle">
+                {{ customer_id ? __('Change the details of this customer') : __('Add a new customer for this sale') }}
+              </p>
+            </div>
+          </div>
         </v-card-title>
-        <v-card-text class="pa-0">
+        <v-card-text class="pa-0 posa-dlg-body">
           <v-container>
             <v-row>
               <v-col cols="12">
@@ -156,14 +161,15 @@
             </v-row>
           </v-container>
         </v-card-text>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn color="error" @click="close_dialog">{{
-            __('Close')
-          }}</v-btn>
-          <v-btn color="success" @click="submit_dialog">{{
-            __('Submit')
-          }}</v-btn>
+        <v-card-actions class="dialog-actions-container">
+          <v-btn class="pos-action-btn submit-only-btn" size="large" @click="submit_dialog">
+            <v-icon start>mdi-check-circle-outline</v-icon>
+            {{ __('Submit') }}
+          </v-btn>
+          <v-btn class="pos-action-btn cancel-action-btn" size="large" @click="close_dialog">
+            <v-icon start>mdi-close-circle-outline</v-icon>
+            {{ __('Close') }}
+          </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>

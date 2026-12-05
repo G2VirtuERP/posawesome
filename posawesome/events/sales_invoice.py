@@ -61,6 +61,9 @@ def _submit_to_fbr_legacy(doctype=None, name=None):
     if not doc.get("custom_allow_fbr_on_submit"):
         frappe.log_error(f"Invoice {doc.name} skipped FBR submission: custom_allow_fbr_on_submit is not enabled", "FBR Integration Skip")
         return
+    if doc.get("posa_no_fbr"):
+        # the cashier chose Submit & Print without FBR: never sent, also not on a reprint
+        return {"status": "skipped", "reason": "printed without FBR"}
 
     if not (doc.get("fbr_pos_token") and doc.get("pos_id") and doc.get("ntn_no")):
         frappe.log_error(f"Invoice {doc.name} skipped FBR submission: Missing fbr_pos_token, pos_id, or ntn_no", "FBR Integration Skip")
@@ -175,6 +178,9 @@ def submit_to_fbr(doctype=None, name=None):
     if not doc.get("custom_allow_fbr_on_submit"):
         frappe.log_error(f"Invoice {doc.name} skipped FBR submission: custom_allow_fbr_on_submit is not enabled", "FBR Integration Skip")
         return
+    if doc.get("posa_no_fbr"):
+        # the cashier chose Submit & Print without FBR: never sent, also not on a reprint
+        return {"status": "skipped", "reason": "printed without FBR"}
 
     if not (doc.get("fbr_pos_token") and doc.get("pos_id") and doc.get("ntn_no")):
         frappe.log_error(f"Invoice {doc.name} skipped FBR submission: Missing fbr_pos_token, pos_id, or ntn_no", "FBR Integration Skip")
@@ -261,6 +267,9 @@ def submit_to_fbr_hook(doc, method):
     if not doc.get("custom_allow_fbr_on_submit"):
         frappe.log_error(f"Invoice {doc.name} skipped FBR submission: custom_allow_fbr_on_submit is not enabled", "FBR Integration Skip")
         return
+    if doc.get("posa_no_fbr"):
+        # the cashier chose Submit & Print without FBR: never sent, also not on a reprint
+        return {"status": "skipped", "reason": "printed without FBR"}
     if not (doc.get("fbr_pos_token") and doc.get("pos_id") and doc.get("ntn_no")):
         frappe.log_error(f"Invoice {doc.name} skipped FBR submission: Missing fbr_pos_token, pos_id, or ntn_no", "FBR Integration Skip")
         return

@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-11-26 20:00:00.000000",
+ "creation": "2026-11-29 22:50:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -27,7 +27,9 @@
   "total_color",
   "navbar_color",
   "section_preview",
-  "preview_html"
+  "preview_html",
+  "help_tab",
+  "pos_theme_help"
  ],
  "fields": [
   {
@@ -183,10 +185,20 @@
    "fieldname": "preview_html",
    "fieldtype": "HTML",
    "label": "Preview"
+  },
+  {
+   "fieldname": "help_tab",
+   "fieldtype": "Tab Break",
+   "label": "Help"
+  },
+  {
+   "fieldname": "pos_theme_help",
+   "fieldtype": "HTML",
+   "label": "POS Theme Help"
   }
  ],
  "links": [],
- "modified": "2026-11-26 20:00:00.000000",
+ "modified": "2026-12-01 06:00:00.000000",
  "modified_by": "Administrator",
  "module": "POSAwesome",
  "name": "POS Theme",
@@ -229,5 +241,6 @@
  "autoname": "field:theme_name",
  "naming_rule": "By fieldname",
  "title_field": "theme_name",
- "allow_rename": 1
+ "allow_rename": 1,
+ "description": "A colour theme for the POS screens."
 }

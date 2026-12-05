@@ -1,16 +1,22 @@
 <template>
   <v-dialog v-model="dialog" persistent max-width="900px">
-    <v-card class="rounded-lg">
-      <v-card-title class="primary text-white text-h5" style="font-size: 1.25rem;">
-        <v-icon start color="white">mdi-cart-plus</v-icon>
-        <span class="font-weight-bold">{{ __('Create Purchase') }}</span>
-        <v-spacer></v-spacer>
-        <v-btn icon @click="close">
-          <v-icon>mdi-close</v-icon>
-        </v-btn>
+    <v-card elevation="8" class="posa-dlg posa-dlg--primary">
+      <v-card-title class="posa-dlg-header pa-6">
+        <div class="header-content">
+          <div class="header-icon-wrapper">
+            <v-icon class="header-icon" size="40">mdi-cart-plus</v-icon>
+          </div>
+          <div class="header-text">
+            <h3 class="header-title">{{ __('Create Purchase') }}</h3>
+            <p class="header-subtitle">{{ __('Buy items from a supplier into this store') }}</p>
+          </div>
+          <v-btn icon variant="text" class="posa-dlg-close" @click="close">
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
+        </div>
       </v-card-title>
-      
-      <v-card-text class="pt-6">
+
+      <v-card-text class="pt-6 posa-dlg-body">
         <v-container>
           <v-row dense>
             <v-col cols="12">
@@ -85,25 +91,23 @@
       
       <v-divider></v-divider>
 
-      <v-card-actions class="pa-4">
-        <v-spacer></v-spacer>
-        <v-btn 
-          color="grey darken-1" 
-          variant="text" 
-          class="text-capitalize"
-          @click="close"
-        >
-          {{ __('Cancel') }}
-        </v-btn>
+      <v-card-actions class="dialog-actions-container">
         <v-btn
-          color="primary"
-          class="px-6 text-capitalize font-weight-bold"
-          elevation="2"
+          class="pos-action-btn submit-only-btn"
+          size="large"
           @click="submit"
           :loading="submitting"
         >
+          <v-icon start>mdi-check-circle-outline</v-icon>
           {{ __('Submit') }}
-          <v-icon end size="small">mdi-check</v-icon>
+        </v-btn>
+        <v-btn
+          class="pos-action-btn cancel-action-btn"
+          size="large"
+          @click="close"
+        >
+          <v-icon start>mdi-close-circle-outline</v-icon>
+          {{ __('Cancel') }}
         </v-btn>
       </v-card-actions>
     </v-card>

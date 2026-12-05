@@ -934,11 +934,22 @@ def process_offline_invoice(offline_id):
         frappe.db.rollback()
         error = frappe.get_traceback(with_context=False)
         message = _last_message() or error.strip().splitlines()[-1]
-        frappe.db.set_value(
-            "POS Offline Invoice",
-            offline_id,
-            {"status": "Failed", "error": message[:1000] + "\n\n" + error[-6000:]},
-        )
+        # The sale may have been submitted meanwhile by another path (the till's
+        # online submit of the same draft, or a commit inside submit before the
+        # error): then it is synced, not failed, and must not block the closing.
+        submitted = _submitted_invoice(offline_id)
+        if submitted:
+            frappe.db.set_value(
+                "POS Offline Invoice",
+                offline_id,
+                {"status": "Synced", "sales_invoice": submitted, "error": None},
+            )
+        else:
+            frappe.db.set_value(
+                "POS Offline Invoice",
+                offline_id,
+                {"status": "Failed", "error": message[:1000] + "\n\n" + error[-6000:]},
+            )
         frappe.db.commit()
     finally:
         if frappe.session.user != current_user:
@@ -1023,6 +1034,8 @@ def _send_printed_to_fbr(invoice_doc, data):
         return
     if not invoice_doc.get("custom_allow_fbr_on_submit") or invoice_doc.get("fbr_invoice_no"):
         return
+    if invoice_doc.get("posa_no_fbr"):
+        return  # printed without FBR on the till
     frappe.enqueue(
         "posawesome.events.sales_invoice.submit_to_fbr",
         queue="short",
@@ -1317,13 +1330,34 @@ def _ensure_offline_customer(customer, payload):
     return doc.name
 
 
+def _submitted_invoice(offline_id):
+    """Name of the submitted Sales Invoice of this offline sale, if any."""
+    return frappe.db.get_value(
+        "Sales Invoice", {"posa_offline_id": offline_id, "docstatus": 1}, "name"
+    )
+
+
 def check_pending_before_closing(opening_shift):
-    """Used by POS Closing Shift: invoices of the shift still waiting on the server."""
-    return frappe.get_all(
+    """Used by POS Closing Shift: invoices of the shift still waiting on the server.
+
+    A row left Failed / Queued / Processing whose sale is in fact a submitted
+    Sales Invoice (e.g. the till submitted the same draft online while the
+    offline copy was processed) is marked Synced here instead of blocking."""
+    rows = frappe.get_all(
         "POS Offline Invoice",
         filters={"pos_opening_shift": opening_shift, "status": ["in", ["Queued", "Processing", "Failed"]]},
-        fields=["name", "status"],
+        fields=["name", "status", "offline_id"],
     )
+    pending = []
+    for row in rows:
+        submitted = _submitted_invoice(row.offline_id or row.name)
+        if submitted:
+            frappe.db.set_value(
+                "POS Offline Invoice", row.name, {"status": "Synced", "sales_invoice": submitted, "error": None}
+            )
+        else:
+            pending.append(row)
+    return pending
 
 
 # Pole display fields of the first v16 build -> the v14 names now in the fixture.

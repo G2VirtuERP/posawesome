@@ -1,0 +1,41 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 03:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "source_text",
+  "translated_text"
+ ],
+ "fields": [
+  {
+   "fieldname": "source_text",
+   "fieldtype": "Small Text",
+   "label": "English Text",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Exactly as the POS shows it in English, e.g. Hold Sale or Seat {0}"
+  },
+  {
+   "fieldname": "translated_text",
+   "fieldtype": "Small Text",
+   "label": "Translation",
+   "in_list_view": 1,
+   "description": "Keep {0}, {1} ... where they belong. Empty: the standard translation (or English) is used."
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-01 06:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "POSAwesome",
+ "name": "POS Language Translation",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "istable": 1,
+ "editable_grid": 1,
+ "description": "An English text of the POS and its translation."
+}

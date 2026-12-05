@@ -1,0 +1,158 @@
+/* One look for the POS dialogs, the same as Confirm Payment: a header with a
+   coloured icon tile, title and subtitle, a white body and a footer with large
+   rounded buttons that share the row. Used by Pay Supplier, Receive Payment,
+   Create Purchase and Create / Update Customer (class "posa-dlg" on the card).
+   Icon tile colour: posa-dlg--success (default), --error, --primary, --info. */
+
+.posa-dlg {
+  border-radius: 16px !important;
+  overflow: hidden;
+}
+.posa-dlg .posa-dlg-header {
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  border-bottom: 1px solid #e0e0e0;
+  padding: 24px !important;
+  white-space: normal;
+}
+.posa-dlg .header-content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
+.posa-dlg .header-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #388e3c 0%, #2e7d32 100%);
+  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+}
+.posa-dlg.posa-dlg--error .header-icon-wrapper {
+  background: linear-gradient(135deg, #e53935 0%, #c62828 100%);
+  box-shadow: 0 4px 12px rgba(198, 40, 40, 0.3);
+}
+.posa-dlg.posa-dlg--primary .header-icon-wrapper {
+  background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+  box-shadow: 0 4px 12px rgba(21, 101, 192, 0.3);
+}
+.posa-dlg.posa-dlg--info .header-icon-wrapper {
+  background: linear-gradient(135deg, #00897b 0%, #00695c 100%);
+  box-shadow: 0 4px 12px rgba(0, 105, 92, 0.3);
+}
+.posa-dlg .header-icon {
+  color: #fff !important;
+}
+.posa-dlg .header-text {
+  flex: 1;
+  min-width: 0;
+}
+.posa-dlg .header-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 0 0 4px 0;
+  line-height: 1.2;
+}
+.posa-dlg .header-subtitle {
+  font-size: 0.95rem;
+  color: #666;
+  margin: 0;
+  font-weight: 400;
+}
+.posa-dlg .posa-dlg-close {
+  align-self: flex-start;
+}
+.posa-dlg .posa-dlg-body {
+  background: #ffffff;
+}
+.posa-dlg .dialog-actions-container {
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  border-top: 1px solid #e0e0e0;
+  padding: 16px 24px;
+  gap: 12px;
+}
+.posa-dlg .pos-action-btn {
+  border-radius: 12px;
+  text-transform: none;
+  font-weight: 600;
+  padding: 0 12px;
+  flex: 1 1 0;
+  min-width: 0;
+  letter-spacing: normal;
+  font-size: 0.95rem;
+  color: #fff !important;
+  transition: box-shadow 0.2s ease, transform 0.1s ease;
+}
+.posa-dlg .pos-action-btn .v-icon,
+.posa-dlg .pos-action-btn span {
+  color: #fff !important;
+}
+.posa-dlg .submit-only-btn {
+  background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%) !important;
+}
+.posa-dlg .submit-action-btn {
+  background: linear-gradient(135deg, #388e3c 0%, #2e7d32 100%) !important;
+}
+.posa-dlg .cancel-action-btn {
+  background: linear-gradient(135deg, #d32f2f 0%, #c62828 100%) !important;
+}
+.posa-dlg .pos-action-btn:focus-visible {
+  outline: 3px solid #ffb300;
+  outline-offset: 2px;
+}
+.posa-dlg .submit-only-btn:hover {
+  box-shadow: 0 6px 20px rgba(25, 118, 210, 0.4);
+}
+.posa-dlg .submit-action-btn:hover {
+  box-shadow: 0 6px 20px rgba(46, 125, 50, 0.4);
+}
+.posa-dlg .cancel-action-btn:hover {
+  box-shadow: 0 6px 20px rgba(211, 47, 47, 0.4);
+}
+.posa-dlg .pos-action-btn.v-btn--disabled {
+  opacity: 0.6;
+}
+@media (max-width: 768px) {
+  .posa-dlg .dialog-actions-container {
+    flex-direction: column;
+  }
+  .posa-dlg .pos-action-btn {
+    width: 100%;
+    flex: 0 0 auto;
+  }
+  .posa-dlg .posa-dlg-header {
+    padding: 16px !important;
+  }
+  .posa-dlg .header-icon-wrapper {
+    width: 48px;
+    height: 48px;
+  }
+  .posa-dlg .header-title {
+    font-size: 1.25rem;
+  }
+}
+
+/* dark themes */
+body .v-theme--dark .posa-dlg .posa-dlg-header,
+body .v-theme--dark .posa-dlg .dialog-actions-container,
+body .v-theme--dark.posa-dlg .posa-dlg-header,
+body .v-theme--dark.posa-dlg .dialog-actions-container {
+  background: rgb(var(--v-theme-surface)) !important;
+  border-color: rgba(var(--v-theme-on-surface), 0.14) !important;
+}
+body .v-theme--dark .posa-dlg .posa-dlg-body,
+body .v-theme--dark.posa-dlg .posa-dlg-body {
+  background: rgb(var(--v-theme-surface)) !important;
+}
+body .v-theme--dark .posa-dlg .header-title,
+body .v-theme--dark.posa-dlg .header-title {
+  color: rgb(var(--v-theme-on-surface)) !important;
+}
+body .v-theme--dark .posa-dlg .header-subtitle,
+body .v-theme--dark.posa-dlg .header-subtitle {
+  color: rgba(var(--v-theme-on-surface), 0.7) !important;
+}

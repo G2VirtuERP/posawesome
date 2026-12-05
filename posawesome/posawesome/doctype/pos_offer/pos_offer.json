@@ -47,6 +47,17 @@
   "column_break_16",
   "min_amt",
   "max_amt",
+  "charge_item_section",
+  "charge_item",
+  "charge_rate",
+  "column_break_charge",
+  "charge_count_by",
+  "charge_qty_per_unit",
+  "min_item_count",
+  "charge_groups_section",
+  "charge_include_groups",
+  "column_break_charge_groups",
+  "charge_exclude_groups",
   "apply_for_section",
   "apply_type",
   "replace_item",
@@ -319,7 +330,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Promo Type",
-   "options": "Item Price\nGive Product\nGrand Total\nLoyalty Point",
+   "options": "Item Price\nGive Product\nGrand Total\nLoyalty Point\nAdd Charge Item",
    "reqd": 1
   },
   {
@@ -412,6 +423,82 @@
    "depends_on": "eval:['Item Code','Item Group','Brand'].includes(doc.apply_on)"
   },
   {
+   "depends_on": "eval:doc.offer=='Add Charge Item'",
+   "fieldname": "charge_item_section",
+   "fieldtype": "Section Break",
+   "label": "Charge Item"
+  },
+  {
+   "depends_on": "eval:doc.offer=='Add Charge Item'",
+   "mandatory_depends_on": "eval:doc.offer=='Add Charge Item'",
+   "fieldname": "charge_item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "label": "Charge Item",
+   "description": "Added to the cart automatically, e.g. Service Charges. It must be a sales item listed in the POS."
+  },
+  {
+   "depends_on": "eval:doc.offer=='Add Charge Item'",
+   "fieldname": "charge_rate",
+   "fieldtype": "Currency",
+   "label": "Charge Rate",
+   "description": "Rate per unit of the charge item. Leave 0 to use the item's selling price."
+  },
+  {
+   "fieldname": "column_break_charge",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.offer=='Add Charge Item'",
+   "default": "Total Qty",
+   "fieldname": "charge_count_by",
+   "fieldtype": "Select",
+   "options": "Total Qty\nNo. of Items",
+   "label": "Charge Qty Based On",
+   "description": "Total Qty: sum of the qty of the counted items. No. of Items: number of item lines."
+  },
+  {
+   "depends_on": "eval:doc.offer=='Add Charge Item'",
+   "default": "1",
+   "fieldname": "charge_qty_per_unit",
+   "fieldtype": "Float",
+   "label": "Charge Qty per Unit",
+   "description": "Charge qty for each unit counted. 1 = one charge per qty."
+  },
+  {
+   "depends_on": "eval:doc.offer=='Add Charge Item'",
+   "default": "0",
+   "fieldname": "min_item_count",
+   "fieldtype": "Int",
+   "label": "Min No. of Items",
+   "description": "The charge is added only when the cart has at least this many item lines (together with Min Quantity and Min Amount)."
+  },
+  {
+   "depends_on": "eval:doc.offer=='Add Charge Item'",
+   "fieldname": "charge_groups_section",
+   "fieldtype": "Section Break",
+   "label": "Charge Item Groups",
+   "description": "Which cart items count towards the charge. Included empty = every item group. Excluded groups never count."
+  },
+  {
+   "depends_on": "eval:doc.offer=='Add Charge Item'",
+   "fieldname": "charge_include_groups",
+   "fieldtype": "Table",
+   "options": "POS Offer Item Group",
+   "label": "Included Item Groups"
+  },
+  {
+   "fieldname": "column_break_charge_groups",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.offer=='Add Charge Item'",
+   "fieldname": "charge_exclude_groups",
+   "fieldtype": "Table",
+   "options": "POS Offer Item Group",
+   "label": "Not Included Item Groups"
+  },
+  {
    "fieldname": "help_tab",
    "fieldtype": "Tab Break",
    "label": "Help"
@@ -442,7 +529,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-26 20:00:00.000000",
+ "modified": "2026-12-02 18:30:00.000000",
  "modified_by": "Administrator",
  "module": "POSAwesome",
  "name": "POS Offer",
@@ -522,5 +609,6 @@
  "sort_order": "DESC",
  "states": [],
  "track_changes": 1,
- "track_seen": 1
+ "track_seen": 1,
+ "description": "A promotion the POS applies to the cart, like a discount, a free item or loyalty points."
 }

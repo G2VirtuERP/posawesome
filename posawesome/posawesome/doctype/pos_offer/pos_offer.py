@@ -17,12 +17,50 @@ TARGETS = {
 	"Brand": ("brand", "offer_brands", "brand"),
 }
 
+# Add Charge Item: item groups that count / do not count towards the charge.
+CHARGE_GROUP_TABLES = ("charge_include_groups", "charge_exclude_groups")
+
 
 class POSOffer(Document):
 	def validate(self):
 		self.sync_targets()
 		self.validate_recursive()
+		self.validate_charge_item()
 		self.fill_item_details()
+
+	def validate_charge_item(self):
+		"""Add Charge Item: the item added to the cart, e.g. Service Charges."""
+		if self.get("offer") != "Add Charge Item" or not self.meta.has_field("charge_item"):
+			return
+		if not self.charge_item:
+			frappe.throw(_("Charge Item is required for an Add Charge Item offer."))
+		if self.apply_on == "Item Code" and self.charge_item in targets(self):
+			frappe.throw(_("The Charge Item cannot also be one of the items the offer applies to."))
+		if not frappe.db.get_value("Item", self.charge_item, "is_sales_item"):
+			frappe.throw(_("Charge Item {0} must be a sales item.").format(self.charge_item))
+		if flt(self.charge_qty_per_unit) <= 0:
+			self.charge_qty_per_unit = 1
+		if not self.charge_count_by:
+			self.charge_count_by = "Total Qty"
+		groups = {}
+		for table in CHARGE_GROUP_TABLES:
+			if not self.meta.has_field(table):
+				continue
+			seen, keep = set(), []
+			for row in self.get(table) or []:
+				if row.item_group and row.item_group not in seen:
+					seen.add(row.item_group)
+					keep.append(row)
+			for i, row in enumerate(keep, 1):
+				row.idx = i
+			self.set(table, keep)
+			groups[table] = seen
+		both = groups.get("charge_include_groups", set()) & groups.get("charge_exclude_groups", set())
+		if both:
+			frappe.throw(
+				_("Item Group {0} cannot be both included and not included.").format(", ".join(sorted(both)))
+			)
+		self.discount_type = None
 
 	def validate_recursive(self):
 		"""Repeat For Every Min Quantity: buy 10 get 1, buy 20 get 2, ..."""
@@ -137,6 +175,22 @@ def attach_targets(rows):
 			r[table] = children.get((r["name"], table), [])
 			if not r[table] and r.get(single):
 				r[table] = [{link: r.get(single)}]
+	# Add Charge Item group lists.
+	meta = frappe.get_meta("POS Offer")
+	tables = [t for t in CHARGE_GROUP_TABLES if meta.has_field(t)]
+	if tables:
+		groups = {}
+		for c in frappe.get_all(
+			"POS Offer Item Group",
+			filters={"parent": ["in", names], "parenttype": "POS Offer", "parentfield": ["in", tables]},
+			fields=["parent", "parentfield", "item_group"],
+			order_by="idx asc",
+			ignore_permissions=True,
+		):
+			groups.setdefault((c.parent, c.parentfield), []).append({"item_group": c.item_group})
+		for r in rows:
+			for t in tables:
+				r[t] = groups.get((r["name"], t), [])
 	return rows
 
 
@@ -365,6 +419,17 @@ def get_item_details(doc, rows):
 	frappe.has_permission("POS Offer", "read", throw=True)
 	rows = json.loads(rows) if isinstance(rows, str) else rows
 	return item_details(_load(doc), rows or [])
+
+
+@frappe.whitelist()
+def preview_group_items(doc, item_group):
+	"""Form popup for one item group row: its items with their details."""
+	frappe.has_permission("POS Offer", "read", throw=True)
+	offer = _load(doc)
+	offer.apply_on = "Item Group"
+	offer.offer_item_groups = [{"item_group": item_group}]
+	offer.item_group = item_group
+	return preview_items(offer)
 
 
 @frappe.whitelist()

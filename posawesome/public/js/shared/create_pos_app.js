@@ -7,6 +7,9 @@ import { aliases, mdi } from "vuetify/iconsets/mdi";
 import "vuetify/styles";
 import "./pos_compat.css";
 import "./pos_theme.css";
+import "./pos_dialogs.css";
+import "./pos_ui.css";
+import { bootstrap as bootstrapI18n, vuetifyLocale, isRtl } from "./pos_i18n.js";
 import PosDatePicker from "./components/PosDatePicker.vue";
 import OfflineStatus from "./components/OfflineStatus.vue";
 
@@ -52,11 +55,17 @@ export function getVuetify() {
 	if (vuetify) return vuetify;
 	const lang = (window.frappe && frappe.boot && frappe.boot.lang) || "en";
 	const rtl = !!(window.frappe && frappe.utils && frappe.utils.is_rtl && frappe.utils.is_rtl());
+	// POS display language (My Settings > Language): its texts before anything renders
+	try {
+		bootstrapI18n();
+	} catch (e) {
+		console.warn("[posawesome] language", e);
+	}
 	vuetify = createVuetify({
 		components,
 		directives,
 		icons: { defaultSet: "mdi", aliases, sets: { mdi } },
-		locale: { locale: lang, fallback: "en", rtl: { [lang]: rtl } },
+		locale: vuetifyLocale(lang, rtl),
 		theme: { defaultTheme: "light", themes: { light: POS_THEME, dark: POS_DARK_THEME } },
 		// Vuetify 2 look & feel defaults so the existing layouts keep their density
 		defaults: {
@@ -114,5 +123,10 @@ export function createPosApp(RootComponent, el, bus) {
 		console.error(`[posawesome] ${info}:`, err);
 	};
 	app.mount(el);
+	if (isRtl()) {
+		// Arabic, Urdu, Farsi ...: the POS reads from right to left
+		const root = typeof el === "string" ? document.querySelector(el) : el;
+		if (root && root.setAttribute) root.setAttribute("dir", "rtl");
+	}
 	return app;
 }

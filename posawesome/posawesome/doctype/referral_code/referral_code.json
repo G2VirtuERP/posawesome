@@ -121,7 +121,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-26 04:00:00.000000",
+ "modified": "2026-12-01 06:00:00.000000",
  "modified_by": "Administrator",
  "module": "POSAwesome",
  "name": "Referral Code",
@@ -179,5 +179,6 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "title_field": "referral_code",
- "track_changes": 1
+ "track_changes": 1,
+ "description": "A referral code that gives offers to the customer who shares it and to the new customer."
 }

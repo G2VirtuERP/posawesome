@@ -53,7 +53,7 @@
    "table_fieldname": "custom_rfid_card"
   }
  ],
- "modified": "2025-03-13 00:26:18.221883",
+ "modified": "2026-12-01 06:00:00.000000",
  "modified_by": "Administrator",
  "module": "POSAwesome",
  "name": "RFID Card",
@@ -81,5 +81,6 @@
  "show_name_in_global_search": 1,
  "sort_field": "modified",
  "sort_order": "ASC",
- "states": []
+ "states": [],
+ "description": "An RFID card used to sign in or approve at the POS."
 }

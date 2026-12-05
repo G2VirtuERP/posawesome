@@ -124,7 +124,7 @@
    "link_fieldname": "meter_no"
   }
  ],
- "modified": "2024-12-10 13:10:38.051167",
+ "modified": "2026-12-01 06:00:00.000000",
  "modified_by": "Administrator",
  "module": "POSAwesome",
  "name": "Electricity Meter Number",
@@ -174,5 +174,6 @@
  "states": [],
  "track_changes": 1,
  "track_seen": 1,
- "track_views": 1
+ "track_views": 1,
+ "description": "An electricity meter of a building or shop and who is responsible for it."
 }

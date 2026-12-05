@@ -148,7 +148,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-10-26 10:00:00.000000",
+ "modified": "2026-12-01 06:00:00.000000",
  "modified_by": "Administrator",
  "module": "POSAwesome",
  "name": "POS Offline Invoice",
@@ -220,5 +220,6 @@
  "sort_order": "DESC",
  "states": [],
  "title_field": "offline_id",
- "track_changes": 0
+ "track_changes": 0,
+ "description": "A sale made while a till was offline, kept until it is saved as a Sales Invoice, with any error."
 }

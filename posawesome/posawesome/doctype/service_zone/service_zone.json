@@ -5,7 +5,7 @@
  "autoname": "field:service_zone",
  "creation": "2026-04-18 18:35:50.812299",
  "default_view": "List",
- "description": "Item Classification",
+ "description": "An area of the restaurant, like a hall, terrace or floor, that groups its tables.",
  "doctype": "DocType",
  "document_type": "Setup",
  "engine": "InnoDB",
@@ -126,7 +126,7 @@
   }
  ],
  "max_attachments": 3,
- "modified": "2026-11-26 04:00:00.000000",
+ "modified": "2026-12-01 06:00:00.000000",
  "modified_by": "Administrator",
  "module": "POSAwesome",
  "name": "Service Zone",

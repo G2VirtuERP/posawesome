@@ -36,7 +36,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-26 16:00:00.000000",
+ "modified": "2026-12-01 06:00:00.000000",
  "modified_by": "Administrator",
  "module": "POSAwesome",
  "name": "POS Modifier Option",
@@ -47,5 +47,6 @@
  "states": [],
  "track_changes": 1,
  "istable": 1,
- "editable_grid": 1
+ "editable_grid": 1,
+ "description": "One choice in a modifier group, with an optional paid add-on item."
 }

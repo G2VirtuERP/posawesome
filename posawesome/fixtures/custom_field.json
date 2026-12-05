@@ -2036,7 +2036,7 @@
   "in_list_view": 0,
   "in_preview": 0,
   "in_standard_filter": 0,
-  "insert_after": "posa_allowed_themes",
+  "insert_after": "posa_default_language",
   "is_system_generated": 0,
   "is_virtual": 0,
   "length": 0,
@@ -10872,12 +10872,12 @@
   "in_list_view": 0,
   "in_preview": 0,
   "in_standard_filter": 0,
-  "insert_after": "custom_allow_fbr_on_submit",
+  "insert_after": "posa_no_fbr",
   "is_system_generated": 0,
   "is_virtual": 0,
   "label": "Allow Sales Persons on each Items",
   "length": 0,
-  "modified": "2026-10-26 18:56:29.534806",
+  "modified": "2026-12-01 03:30:00.000000",
   "module": null,
   "name": "Sales Invoice-posa_sales_person",
   "no_copy": 0,
@@ -13450,7 +13450,7 @@
   "name": "POS Profile-posa_qz_section",
   "modified": "2026-11-26 20:00:00.000000",
   "label": "QZ Tray Silent Printing",
-  "insert_after": "posa_print_same_window"
+  "insert_after": "posa_confirm_first_button"
  },
  {
   "doctype": "Custom Field",
@@ -15987,5 +15987,70 @@
   "depends_on": "eval:doc.posa_enable_themes",
   "description": "Empty: every theme that is not disabled. The Default Theme is always offered.",
   "insert_after": "posa_default_theme"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "POS Profile",
+  "fieldname": "posa_allow_print_without_fbr",
+  "fieldtype": "Check",
+  "name": "POS Profile-posa_allow_print_without_fbr",
+  "modified": "2026-11-26 20:00:00.000000",
+  "label": "Allow Submit & Print without FBR",
+  "default": "0",
+  "depends_on": "eval:doc.allow_fbr_on_submit",
+  "description": "Confirm Payment gets a third button that prints the receipt without sending the sale to FBR (the sale is marked Printed Without FBR and is never sent, also not on a reprint). Only when FBR is on for this profile.",
+  "insert_after": "posa_print_same_window"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "POS Profile",
+  "fieldname": "posa_confirm_first_button",
+  "fieldtype": "Select",
+  "name": "POS Profile-posa_confirm_first_button",
+  "modified": "2026-11-26 20:00:00.000000",
+  "label": "Confirm Payment: First Button",
+  "options": "Submit\nSubmit & Print\nSubmit & Print without FBR",
+  "default": "Submit",
+  "description": "The button that comes first and has the focus, so Enter presses it. Submit & Print without FBR needs the box above; otherwise Submit comes first.",
+  "insert_after": "posa_allow_print_without_fbr"
+ },
+ {
+  "doctype": "Custom Field",
+  "docstatus": 0,
+  "module": null,
+  "is_system_generated": 0,
+  "modified": "2026-12-01 03:30:00.000000",
+  "dt": "Sales Invoice",
+  "fieldname": "posa_no_fbr",
+  "fieldtype": "Check",
+  "label": "Printed Without FBR",
+  "insert_after": "custom_allow_fbr_on_submit",
+  "name": "Sales Invoice-posa_no_fbr",
+  "read_only": 1,
+  "no_copy": 1,
+  "default": "0",
+  "description": "Set by the POS (Confirm Payment > Submit & Print without FBR): this sale is never sent to FBR, also not on a reprint."
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "POS Profile",
+  "fieldname": "posa_language_section",
+  "fieldtype": "Section Break",
+  "name": "POS Profile-posa_language_section",
+  "modified": "2026-11-26 20:00:00.000000",
+  "label": "Language",
+  "insert_after": "posa_allowed_themes"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "POS Profile",
+  "fieldname": "posa_default_language",
+  "fieldtype": "Link",
+  "name": "POS Profile-posa_default_language",
+  "modified": "2026-11-26 20:00:00.000000",
+  "label": "Default Language",
+  "options": "POS Language",
+  "description": "The POS language for users who have not chosen one (My Settings > Language). Empty: English.",
+  "insert_after": "posa_language_section"
  }
 ]

@@ -1417,8 +1417,8 @@ def get_stock_availability(item_code, warehouse):
 def create_customer(
     customer_id,
     customer_name,
-    company,
-    pos_profile_doc,
+    company=None,
+    pos_profile_doc=None,
     tax_id=None,
     mobile_no=None,
     email_id=None,
@@ -1430,7 +1430,20 @@ def create_customer(
     gender=None,
     method="create",
 ):
-    pos_profile = json.loads(pos_profile_doc)
+    # The POS sends its POS Profile; never fail on an empty one (the profile
+    # flags then default to off and the company to the user's default).
+    try:
+        pos_profile = json.loads(pos_profile_doc) if pos_profile_doc else {}
+    except (TypeError, ValueError):
+        pos_profile = {}
+    if not isinstance(pos_profile, dict):
+        pos_profile = {}
+    company = (
+        company
+        or pos_profile.get("company")
+        or frappe.defaults.get_user_default("Company")
+        or frappe.db.get_single_value("Global Defaults", "default_company")
+    )
     if method == "create":
         is_exist = frappe.db.exists("Customer", {"customer_name": customer_name})
         if pos_profile.get("posa_allow_duplicate_customer_names") or not is_exist:
@@ -2511,7 +2524,7 @@ def _price_check_offers(profile, item, selling):
     item_value = {"Item Code": item.item_code, "Item Group": item.item_group, "Brand": item.brand}
     out = []
     for o in offers:
-        if o.get("offer") == "Loyalty Point":
+        if o.get("offer") in ("Loyalty Point", "Add Charge Item"):
             continue
         apply_on = o.get("apply_on")
         if apply_on in item_value:

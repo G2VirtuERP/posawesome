@@ -4238,6 +4238,110 @@ if (item.posa_custom_rate && !buffet_rate_applied) {
       return applied;
     },
 
+    // POS Offer "Add Charge Item": keeps one row of the offer's charge item
+    // (e.g. Service Charges) at the end of the cart. Its qty follows the total
+    // qty, or the number of lines, of the items the offer applies to (all
+    // items for Transaction), and it is taken out again when the offer's
+    // conditions are no longer met.
+    applyChargeOffers() {
+      const offers = (this.posOffers || []).filter(
+        (o) => o.offer === "Add Charge Item" && o.charge_item && !o.coupon_based
+      );
+      if (!offers.length || !Array.isArray(this.items)) return;
+      const chargeCodes = offers.map((o) => o.charge_item);
+      offers.forEach((offer) => {
+        const isRow = (it) => !!it.posa_is_offer && it.item_code === offer.charge_item;
+        // Included item groups (empty = all) and not included item groups.
+        const groups = (rows) => {
+          if (typeof rows === "string") {
+            try {
+              rows = JSON.parse(rows);
+            } catch (e) {
+              rows = [];
+            }
+          }
+          return (Array.isArray(rows) ? rows : []).map((r) => (r && r.item_group) || r).filter(Boolean);
+        };
+        const include = groups(offer.charge_include_groups);
+        const exclude = groups(offer.charge_exclude_groups);
+        const counted = this.items.filter(
+          (it) =>
+            !it.posa_is_offer &&
+            !it.posa_is_replace &&
+            flt(it.qty) &&
+            !chargeCodes.includes(it.item_code) &&
+            (!include.length || include.includes(it.item_group)) &&
+            !exclude.includes(it.item_group) &&
+            (!offer.apply_on || offer.apply_on === "Transaction" || offerMatchesItem(offer, it))
+        );
+        const totalQty = counted.reduce((s, it) => s + flt(it.qty), 0);
+        const totalAmt = counted.reduce((s, it) => s + flt(it.qty) * flt(it.rate), 0);
+        const sign = totalQty < 0 ? -1 : 1;
+        const lines = counted.length;
+        const ok =
+          lines > 0 &&
+          Math.abs(totalQty) >= flt(offer.min_qty) &&
+          lines >= cint(offer.min_item_count) &&
+          Math.abs(totalAmt) >= flt(offer.min_amt);
+        const basis = offer.charge_count_by === "No. of Items" ? lines : Math.abs(totalQty);
+        const qty = sign * flt(basis * (flt(offer.charge_qty_per_unit) || 1), this.float_precision || 3);
+        const idx = this.items.findIndex(isRow);
+        if (!ok || !qty) {
+          if (idx > -1) this.items.splice(idx, 1);
+          return;
+        }
+        if (idx > -1) {
+          const row = this.items[idx];
+          if (flt(row.qty) !== qty) {
+            row.qty = qty;
+            this.calc_stock_qty(row, qty);
+          }
+          const want = flt(offer.charge_rate);
+          if (want && flt(row.rate) !== want) {
+            row.rate = want;
+            row.price_list_rate = want;
+          }
+          return;
+        }
+        const base = (this.allItems || []).find((i) => i.item_code === offer.charge_item);
+        if (!base) {
+          this.chargeWarned = this.chargeWarned || {};
+          if (!this.chargeWarned[offer.name]) {
+            this.chargeWarned[offer.name] = true;
+            evntBus.$emit("show_mesage", {
+              text: __("Charge item {0} of offer {1} is not in the POS item list", [offer.charge_item, offer.title || offer.name]),
+              color: "error",
+            });
+          }
+          return;
+        }
+        const rate = flt(offer.charge_rate) || flt(base.rate);
+        const row = {
+          ...base,
+          qty,
+          stock_qty: qty,
+          rate,
+          price_list_rate: rate,
+          discount_amount: 0,
+          discount_percentage: 0,
+          discount_amount_per_item: 0,
+          uom: base.stock_uom || base.uom,
+          conversion_factor: 1,
+          actual_batch_qty: "",
+          posa_offers: JSON.stringify([]),
+          posa_offer_applied: 0,
+          posa_is_offer: 1,
+          posa_is_replace: null,
+          posa_notes: "",
+          posa_delivery_date: "",
+          is_free_item: 0,
+          posa_row_id: this.makeid(20),
+        };
+        this.items.push(row);
+        this.update_item_detail(row);
+      });
+    },
+
     handelOffers() {
       const offers = [];
       // Offers already in this cart (also a held or draft sale that was
@@ -4246,6 +4350,8 @@ if (item.posa_custom_rate && !buffet_rate_applied) {
       const inCart = {};
       (this.posa_offers || []).forEach((o) => (inCart[o.offer_name] = o));
       this.posOffers.forEach((offer) => {
+        // Charge item offers are handled by applyChargeOffers().
+        if (offer.offer === "Add Charge Item") return;
         // supermarket Time and Day Offers: outside its hours / days the offer is not used
         if (this.sm_on && !this.sm_offer_allowed(offer)) return;
         const saved = inCart[offer.name];
@@ -5414,6 +5520,7 @@ customerDisplayPayload: {
     items: {
       deep: true,
       handler(items) {
+        this.applyChargeOffers();
         this.handelOffers();
         // supermarket: deals and reduced-price labels (off = nothing)
         if (this.sm_on) this.sm_apply_promos();

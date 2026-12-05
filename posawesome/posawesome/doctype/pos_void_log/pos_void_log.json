@@ -225,7 +225,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-26 20:00:00.000000",
+ "modified": "2026-12-01 06:00:00.000000",
  "modified_by": "Administrator",
  "module": "POSAwesome",
  "name": "POS Void Log",
@@ -259,5 +259,6 @@
  "autoname": "format:VOID-{YY}{MM}-{#####}",
  "naming_rule": "Expression",
  "title_field": "item_name",
- "in_create": 1
+ "in_create": 1,
+ "description": "A record of a voided item or order: who asked, who approved, the reason and the value."
 }

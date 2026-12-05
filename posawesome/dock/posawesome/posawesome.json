@@ -1,6 +1,6 @@
 {
  "app": "posawesome",
- "creation": "2026-11-26 20:00:00.000000",
+ "creation": "2026-12-01 05:00:00.000000",
  "docstatus": 0,
  "doctype": "Dock",
  "idx": 0,
@@ -46,7 +46,7 @@
    "url": "/desk/price_kiosk"
   }
  ],
- "modified": "2026-11-26 20:00:00.000000",
+ "modified": "2026-12-01 05:00:00.000000",
  "modified_by": "Administrator",
  "name": "posawesome",
  "owner": "Administrator",

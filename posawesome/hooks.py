@@ -60,7 +60,13 @@ app_include_js = [
 ]
 
 # PWA: frappe.boot.posa_pwa tells the desk to register (or remove) the POS service worker
-boot_session = "posawesome.posawesome.api.pwa.boot_session"
+boot_session = [
+    "posawesome.posawesome.api.pwa.boot_session",
+    # POS brand (POS G2Virtu Settings) and each user's screen preferences
+    "posawesome.posawesome.api.ui_prefs.boot_session",
+    # POS display language of the user (My Settings > Language)
+    "posawesome.posawesome.api.pos_lang.boot_session",
+]
 
 # include js in doctype views
 doctype_js = {
@@ -269,11 +275,14 @@ scheduler_events = {
 
 # before_install = "posawesome.install.before_install"
 # after_install = "posawesome.install.after_install"
+after_install = ["posawesome.setup_fields.after_install"]
 # posawesome/posawesome/hooks.py
 
 # Node dependencies (vue, vuetify, @mdi/font, dexie) are installed by
 # `bench setup requirements --node` / `bench build`; nothing to do on migrate.
 after_migrate = [
+    # the app's Custom Fields: only new / changed ones are written (see setup_fields.py)
+    "posawesome.setup_fields.after_migrate",
     "posawesome.posawesome.api.offline.after_migrate",
     "posawesome.posawesome.price_checker.after_migrate",
     # fine dining: default courses and void reasons, Guest Check print format
@@ -282,6 +291,8 @@ after_migrate = [
     "posawesome.posawesome.doctype.pos_offer.pos_offer.copy_single_targets",
     # workspace: a card link to a doctype / report / page missing on the site hides every card
     "posawesome.posawesome.workspace_links.after_migrate",
+    # the standard POS languages (created once, never overwritten)
+    "posawesome.posawesome.api.pos_lang.after_migrate",
 ]
 
 # Desk Notifications
@@ -357,15 +368,18 @@ after_migrate = [
 fixtures = [
     {"doctype": "POS Theme", "filters": [["is_standard", "=", 1]]},
     {
-        # every Custom Field shipped in fixtures/custom_field.json (POS Profile / Sales
-        # Invoice fields taken from the live v14 site's Customize Form, plus the v16
-        # offline & scale fields). Re-export with: bench --site <site> export-fixtures --app posawesome
-        "doctype": "Custom Field",
-        "filters": [
-            [
-                "name",
-                "in",
-                (
+        "doctype": "Property Setter",
+        "filters": [["name", "in", ("Sales Invoice-posa_pos_opening_shift-no_copy", "POS Profile-main-field_order")]],
+    },
+]
+
+# The app's Custom Fields are NOT fixtures: Frappe re-imports every fixture on every
+# migrate (delete + insert + table check for each field), which took minutes for
+# these ~500 fields. They live in posawesome/setup/custom_field.json and
+# posawesome.setup_fields writes only the new or changed ones (after migrate and
+# after install). This list is the record of their names.
+_POSA_CUSTOM_FIELDS = (
+                    "POS Payment Method-settlement_accounts",
                     "Address-posa_delivery_charges",
                     "Batch-posa_batch_price",
                     "Company-posa_auto_referral",
@@ -518,6 +532,14 @@ fixtures = [
                     "POS Profile-posa_scale_validate_check_digit",
                     "POS Profile-posa_vfd_section",
                     "POS Profile-posa_help_tab",
+                    "POS Profile-posa_submit_closing_shift",
+                    "POS Profile-series_settlement_accounts",
+                    "POS Profile-series_transfer_cash",
+                    "POS Profile-posa_language_section",
+                    "POS Profile-posa_default_language",
+                    "Sales Invoice-posa_no_fbr",
+                    "POS Profile-posa_allow_print_without_fbr",
+                    "POS Profile-posa_confirm_first_button",
                     "POS Profile-posa_resizable_panels",
                     "POS Profile-posa_themes_section",
                     "POS Profile-posa_enable_themes",
@@ -853,15 +875,7 @@ fixtures = [
                     "UOM Conversion Detail-standard_buying",
                     "UOM Conversion Detail-standard_selling",
                     "Work Order-item_group",
-                ),
-            ]
-        ],
-    },
-    {
-        "doctype": "Property Setter",
-        "filters": [["name", "in", ("Sales Invoice-posa_pos_opening_shift-no_copy", "POS Profile-main-field_order")]],
-    },
-]
+)
 
 # Jinja methods for print formats (fine dining guest feedback link / QR code)
 jinja = {

@@ -8,8 +8,8 @@
       @click="dialog = true"
       :title="__('Offline mode status')"
     >
-      <v-icon start size="small">{{ chipIcon }}</v-icon>
-      {{ chipText }}
+      <v-icon class="posa-nav-ico" start size="small">{{ chipIcon }}</v-icon>
+      <span class="posa-nav-label">{{ chipText }}</span>
       <span v-if="pendingTotal" class="ml-1">· {{ pendingTotal }}</span>
       <v-progress-circular v-if="state.sync.running || state.queue.syncing" indeterminate size="12" width="2" class="ml-1" />
     </v-chip>

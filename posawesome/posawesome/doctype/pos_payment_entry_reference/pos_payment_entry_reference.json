@@ -86,7 +86,7 @@
  ],
  "istable": 1,
  "links": [],
- "modified": "2026-11-22 01:10:00.000000",
+ "modified": "2026-12-01 06:00:00.000000",
  "modified_by": "Administrator",
  "module": "POSAwesome",
  "name": "POS Payment Entry Reference",
@@ -96,5 +96,6 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "track_changes": 1
+ "track_changes": 1,
+ "description": "A payment received or paid during a shift, listed on its closing shift."
 }

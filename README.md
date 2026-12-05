@@ -1,137 +1,107 @@
 <div align="center">
     <img src="https://frappecloud.com/files/pos.png" height="128">
-    <h2>POS G2VIRTU</h2>
+    <h2>POS G2Virtu</h2>
+    <p><b>Point of sale for G2ERP: retail, supermarket and restaurant, online or offline.</b></p>
 </div>
 
-#### An open-source Point of Sale for [Erpnext](https://github.com/frappe/erpnext) using [Vue.js](https://github.com/vuejs/vue) and [Vuetify](https://github.com/vuetifyjs/vuetify)
+POS G2Virtu is a point of sale for **G2ERP**, built on Frappe v16 with Vue 3 and Vuetify 3.
+It started as a fork of [POS Awesome](https://github.com/ucraft-com/POS-Awesome) and adds offline selling for
+large catalogues, supermarket and fine-dining features, FBR invoicing, themes and 17 languages.
+
+Full guide: the **User Guide** inside the app (desk > POS G2Virtu > User Guide), the Help tab of every
+setup form, and the [wiki](https://github.com/ggraza/posawesome/wiki).
 
 ---
 
-### Main Features
+### Highlights
 
-1. Supports Erpnext Version 14
-2. User friendly and provides a good user experience and speed of use
-3. The cashier has the option of either using list view or card view during sales transactions. Card view shows the images of the items
-4. Supports enqueue invoice submission after printing the receipt for faster processing
-5. Supports batch & serial numbering
-6. Supports batch based pricing
-7. Supports UOM specific barcode and pricing
-8. Supports sales of scale (weighted) products
-9. Ability to make returns from POS
-10. Supports Making returns for either cash or customer credit
-11. Supports using customer credit note for payment
-12. Supports credit sales
-13. Allows user to choose a due date for credit sales
-14. Supports customer loyalty points
-15. Shortcuts keys
-16. Supports Customer Discount
-17. Supports POS Offers
-18. Auto apply batches for bundle items
-19. Search and add items by Serial Number
-20. Create Sales Order from POS directly
-21. Supports template items with variants
-22. Supports multiple languages
-23. Supports Mpesa mobile payment
-24. POS Coupons
-25. Supports Referral Code
-26. Supports Customer and Customer Group price list
-27. Supports Sales Person
-28. Supports Delivery Charges
-29. Search and add items by Batch Number
-30. Accept new payments from customers against existing invoices
-31. Payments Reconciliation
+**Selling**
+- Fast till for barcodes, weighing-scale labels, GS1 barcodes and search, with list or card view
+- Batches, serial numbers, UOM barcodes and prices, template items with variants
+- Returns, item exchange and replacement, credit sales with due date, customer credit and loyalty points
+- Split payments, gift cards and store credit, wallet / bank QR, Mpesa, card approval codes, e-receipts
+- POS Offers, coupons, referral codes, mix-and-match deals, time and day offers, reduced-price labels
+
+**Works offline**
+- The catalogue (30,000+ items, barcodes, prices, stock, customers and offers) is kept on the till
+- Keeps selling when the server or internet is down; 1,500+ sales wait on the till and upload by themselves
+- Each sale has its own id, so a retried upload never makes two invoices
+- Install as an app (PWA) on a PC, Android tablet or iPad; it opens even when the server cannot be reached
+
+**Supermarket**
+- Manager approval by PIN or card, voids with reasons, cash drawer, cash pickups, X / Z reports, training mode
+- Quick keys, weight from a USB / serial scale, qty × scan, hotkeys
+- Shelf-edge labels, stock count, goods receiving, stock requests, low stock, till monitor and manager dashboard
+
+**Restaurant and fine dining**
+- Order types, zones, floor plan, waiter app, kitchen tickets (KOT) and kitchen display
+- Seats, courses, modifiers, allergens, split bills, service charge, tips, reservations and guest feedback
+
+**Tax**
+- FBR invoices: sent when printed, with the FBR number on the receipt
+
+**Your POS, your way** (each user chooses; nothing changes until they do)
+- **My Settings**: profile, password, language, theme, top bar and buttons, own keyboard shortcuts
+- **17 languages** besides English, right to left for Urdu, Arabic and Farsi, with your own translations
+- **23 themes**, light and dark, and an adjustable items / cart width
+- **Your brand**: your own name and logo on the top bar
+- Confirm Payment: choose the first button; optional Submit & Print without FBR
 
 ---
 
-### How to Install
+### Requirements
 
-#### Frappe Cloud:
+- Frappe v16 and the G2ERP (ERPNext) app v16
+- Python 3.14 and the Node version Frappe v16 asks for
+- For offline mode and scales: Chrome or Edge on the till
 
-One-click installing available if you are hosting on FC from [here](https://frappecloud.com/marketplace/apps/posawesome)
+### Install
 
-#### Self Hosting:
+```bash
+cd ~/frappe-bench
+bench get-app https://github.com/ggraza/posawesome --branch master
+bench setup requirements
+bench build --app posawesome
+bench --site <your-site> install-app posawesome
+bench --site <your-site> migrate
+bench restart
+```
 
-1. `bench get-app branch version-14 https://github.com/yrestom/POS-Awesome.git`
-2. `bench setup requirements`
-3. `bench pip install -r apps/posawesome/requirements.txt` OR
-4. `bench pip install qrcode[pil]`
-5. `bench build --app posawesome`
-6. `bench restart`
-7. `bench --site [your.site.name] install-app posawesome`
-8. `bench --site [your.site.name] migrate`
+### Update
 
+```bash
+cd ~/frappe-bench
+bench --site <your-site> backup --with-files
+cd apps/posawesome && git pull && cd ../..
+bench --site <your-site> migrate
+bench build --app posawesome
+bench restart
+```
+
+Then reload the POS on every till (Ctrl+Shift+R). Try every update on a copy of the site first.
+
+During migrate the app prints `POS G2Virtu custom fields: X added, Y updated, Z unchanged`. Its custom fields are
+not fixtures: only new or changed fields are written, which keeps migrate fast.
+
+Coming from the v14 version? See [MIGRATION_v16.md](MIGRATION_v16.md).
+
+---
+
+### First setup
+
+1. **POS Profile**: company, warehouse, price list, payment methods and users. The tabs follow the order you set a till up.
+2. Turn on what you need, each with its own checkbox: offline mode (Offline and Devices), supermarket features
+   (Supermarket), restaurant (Restaurant and KDS), FBR (Printing and FBR), themes and default language (Screen and Search).
+3. Open a shift on the till: **POS G2Virtu > RMS Terminal** (retail and supermarket) or **Captain** (waiter app).
 
 ---
 
 ### Support
 
-#### Frappe Cloud:
+- Email: [info@g2virtu.com](mailto:info@g2virtu.com)
+- Issues: [GitHub issues](https://github.com/ggraza/posawesome/issues)
 
-If you are hosting on FC premium support is available [here](https://frappecloud.com/marketplace/apps/posawesome)
+### Credits and license
 
-#### Self Hosting:
-
-If you need premium support please email me [here](mailto:info@totrox.com)
-
-#### Community Support:
-
-Available in GitHub [discussions](https://github.com/yrestom/POS-Awesome/discussions)
-
----
-
-### New Features and Bug report:
-
-- Please Create Github Issue from [here](https://github.com/yrestom/POS-Awesome/issues/new/choose) after checking the existing issues
-- For paid features, you can email me [here](mailto:info@totrox.com)
-
----
-
-### How To Use:
-
-[POS Awesome Wiki](https://github.com/yrestom/POS-Awesome/wiki)
-
----
-
-### Shortcuts:
-
-- `ALT + F` or `ESC` Focus on search field
-- `ALT + C` focus on Customer Field
-- `CTRL or CMD + S` or `F7` open payments
-- `F7` Submit & Print after open payments
-- `CTRL or CMD + X` submit payments
-- `CTRL or CMD + D` remove first item from the top
-- `CTRL or CMD + Q` or `F6` or `+` expand first item from the top
-- `CTRL or CMD + +` Increase Qty
-- `CTRL or CMD + -` Decrease Qty
-- `CTRL or CMD + Z` focus on discount field
-- `CTRL or CMD + B` or `F9` Hold Invoice
-- `ALT + B` or `F10` Retrive Invoice
-- `ALT + R` or `F11` Return Invoice
-- `ALT + V` Cancel Current Invoice
-- `CTRL or CMD + H` on hold invoice focus on Search Field
-
----
-
-### Dependencies:
-
-- [Frappe](https://github.com/frappe/frappe)
-- [Erpnext](https://github.com/frappe/erpnext)
-- [Vue.js](https://github.com/vuejs/vue)
-- [Vuetify.js](https://github.com/vuetifyjs/vuetify)
-
----
-
-### Contributing
-
-Will using for this the same guidelines from Erpnext
-
-1. [Issue Guidelines](https://github.com/frappe/erpnext/wiki/Issue-Guidelines)
-2. [Pull Request Requirements](https://github.com/frappe/erpnext/wiki/Contribution-Guidelines)
-
----
-
-### License
-
-GNU/General Public License (see [license.txt](https://github.com/yrestom/POS-Awesome/blob/master/license.txt))
-
-The POS Awesome code is licensed as GNU General Public License (v3)
+Based on POS Awesome by Youssef Restom and contributors. Licensed under the GNU General Public License v3
+(see [license.txt](license.txt)).

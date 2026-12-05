@@ -861,7 +861,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Setup",
-   "link_count": 8,
+   "link_count": 12,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -883,6 +883,50 @@
    "label": "Delivery Charges",
    "link_count": 0,
    "link_to": "Delivery Charges",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "POS Theme",
+   "link_count": 0,
+   "link_to": "POS Theme",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "POS Theme Log",
+   "link_count": 0,
+   "link_to": "POS Theme Log",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "POS Language",
+   "link_count": 0,
+   "link_to": "POS Language",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "POS G2Virtu Settings",
+   "link_count": 0,
+   "link_to": "POS G2Virtu Settings",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -954,7 +998,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-11-26 20:00:00.000000",
+ "modified": "2026-12-01 05:00:00.000000",
  "modified_by": "Administrator",
  "module": "POSAwesome",
  "name": "POS G2Virtu",

@@ -1,10 +1,10 @@
 <template>
   <v-row justify="center">
     <v-dialog v-model="dialog" persistent max-width="650">
-      <v-card elevation="8" class="advance-dialog-card">
+      <v-card elevation="8" class="advance-dialog-card posa-dlg posa-dlg--error">
 
         <!-- Header -->
-        <v-card-title class="expense-header pa-6">
+        <v-card-title class="expense-header posa-dlg-header pa-6">
           <div class="header-content">
             <div class="header-icon-wrapper">
               <v-icon class="header-icon" size="40">
@@ -26,7 +26,7 @@
 
         <v-divider></v-divider>
 
-        <v-card-text class="pa-6 white-background">
+        <v-card-text class="pa-6 white-background posa-dlg-body">
           <v-form ref="form" v-model="valid">
 
             <v-row dense>
@@ -132,7 +132,7 @@
           <!-- Submit -->
           <v-btn
             color="success"
-            class="pos-action-btn submit-action-btn"
+            class="pos-action-btn submit-only-btn"
             :loading="submitting"
             :disabled="submitting || submittingPrint"
             @click="submit(false)"
@@ -148,7 +148,7 @@
           <!-- Submit & Print -->
           <v-btn
             color="primary"
-            class="pos-action-btn"
+            class="pos-action-btn submit-action-btn"
             :loading="submittingPrint"
             :disabled="submitting || submittingPrint"
             @click="submit(true)"
@@ -160,8 +160,6 @@
 
             {{ __("Submit & Print") }}
           </v-btn>
-
-          <v-spacer></v-spacer>
 
           <!-- Cancel -->
           <v-btn

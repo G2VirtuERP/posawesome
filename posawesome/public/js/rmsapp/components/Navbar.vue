@@ -11,9 +11,9 @@
         class="text-secondary nav-icon"
       ></v-app-bar-nav-icon>
       <v-img
-        src="/assets/posawesome/js/rmsapp/components/pos/pos.png"
-        alt="POS Awesome"
-        max-width="32"
+        :src="brand.logo"
+        :alt="brand.prefix + brand.name"
+        :max-width="brand.logoWidth"
         class="mx-2"
       ></v-img>
       <v-toolbar-title
@@ -21,25 +21,25 @@
         class="text-h6 font-weight-bold text-primary navbar-title"
         style="cursor: pointer; text-decoration: none;"
       >
-        <span class="font-weight-light brand-pos">RMS</span>
-        <span class="brand-awesome">G2Virtu</span>
+        <span class="font-weight-light brand-pos">{{ brand.prefix }}</span>
+        <span class="brand-awesome">{{ brand.name }}</span>
       </v-toolbar-title>
 
       <v-spacer></v-spacer>
 
       <!-- POS Expense Button with Tooltip -->
       <div class="profile-section mx-1" @click="openExpense">
-        <v-chip color="primary" variant="outlined" class="profile-chip">
-          <v-icon color="error" start @click="openExpense">mdi-cash-minus</v-icon>
-          Create POS Expense
+        <v-chip color="primary" :variant="navVariant" class="profile-chip">
+          <v-icon class="posa-nav-ico" color="error" start @click="openExpense">mdi-cash-minus</v-icon>
+          <span class="posa-nav-label">{{ __("Create POS Expense") }}</span>
         </v-chip>
       </div>
 
       <!-- Calculator Button with Tooltip -->
       <div class="profile-section mx-1" @click="openCalculator">
-        <v-chip color="warning" variant="outlined" class="profile-chip">
-          <v-icon color="warning" start @click="openCalculator">mdi-calculator</v-icon>
-          Calculator
+        <v-chip color="warning" :variant="navVariant" class="profile-chip">
+          <v-icon class="posa-nav-ico" color="warning" start @click="openCalculator">mdi-calculator</v-icon>
+          <span class="posa-nav-label">{{ __("Calculator") }}</span>
         </v-chip>
       </div>
 
@@ -124,9 +124,9 @@
 
       <!-- Shortcuts Button -->
       <div class="profile-section mx-1" @click="openShortcutsDialog">
-        <v-chip color="error" variant="outlined" class="profile-chip">
-          <v-icon color="error" start @click="openShortcutsDialog">mdi-keyboard</v-icon>
-          Shortcuts
+        <v-chip color="error" :variant="navVariant" class="profile-chip">
+          <v-icon class="posa-nav-ico" color="error" start @click="openShortcutsDialog">mdi-keyboard</v-icon>
+          <span class="posa-nav-label">{{ __("Shortcuts") }}</span>
         </v-chip>
       </div>
 
@@ -134,32 +134,32 @@
 
       <!-- supermarket: quick keys and the scale (shown only when switched on) -->
       <div v-if="sm_quick_on" class="profile-section mx-1" @click="sm_open_quick">
-        <v-chip color="success" variant="outlined" class="profile-chip">
-          <v-icon start>mdi-view-grid-outline</v-icon>
-          {{ __('Quick Keys') }}
+        <v-chip color="success" :variant="navVariant" class="profile-chip">
+          <v-icon class="posa-nav-ico" start>mdi-view-grid-outline</v-icon>
+          <span class="posa-nav-label">{{ __('Quick Keys') }}</span>
         </v-chip>
       </div>
       <div v-if="sm_scale_on" class="profile-section mx-1" @click="sm_scale_click">
-        <v-chip :color="smScale.connected ? 'success' : 'warning'" variant="outlined" class="profile-chip"
+        <v-chip :color="smScale.connected ? 'success' : 'warning'" :variant="navVariant" class="profile-chip"
           :title="smScale.connected ? __('Scale connected') : __('Scale not connected. Click to choose its port.')">
-          <v-icon start>mdi-scale</v-icon>
-          {{ smScale.connected && smScale.weight != null ? smScale.weight + ' kg' : __('Scale') }}
+          <v-icon class="posa-nav-ico" start>mdi-scale</v-icon>
+          <span class="posa-nav-label">{{ smScale.connected && smScale.weight != null ? smScale.weight + ' kg' : __('Scale') }}</span>
         </v-chip>
       </div>
 
       <!-- Customer pole display (VFD): click to choose the port, then click to test -->
       <div v-if="pos_profile.posa_enable_vfd" class="profile-section mx-1" @click="vfd_chip_click">
-        <v-chip :color="vfd_state.connected ? 'success' : 'warning'" variant="outlined" class="profile-chip"
+        <v-chip :color="vfd_state.connected ? 'success' : 'warning'" :variant="navVariant" class="profile-chip"
           :title="vfd_chip_title">
-          <v-icon start>{{ vfd_state.connected ? 'mdi-monitor' : 'mdi-monitor-off' }}</v-icon>
-          {{ __('Display') }}
+          <v-icon class="posa-nav-ico" start>{{ vfd_state.connected ? 'mdi-monitor' : 'mdi-monitor-off' }}</v-icon>
+          <span class="posa-nav-label">{{ __('Display') }}</span>
         </v-chip>
       </div>
 
-      <div class="profile-section mx-1">
-        <v-chip color="primary" variant="outlined" class="profile-chip">
-          <v-icon start>mdi-account-circle</v-icon>
-          {{ pos_profile.name }}
+      <div class="profile-section mx-1" @click="open_my_settings('profile')" :title="__('My Settings')">
+        <v-chip color="primary" :variant="navVariant" class="profile-chip">
+          <v-icon class="posa-nav-ico" start>mdi-account-circle</v-icon>
+          <span class="posa-nav-label">{{ pos_profile.name }}</span>
         </v-chip>
       </div>
 
@@ -231,6 +231,17 @@
                     </div>
                   </v-list-item>
                 </template>
+                <v-list-item @click="open_my_settings('profile')" class="menu-item-compact secondary-action">
+                  <template #prepend>
+                    <div class="menu-icon-wrapper-compact info-icon">
+                      <v-icon color="white" size="16">mdi-account-cog</v-icon>
+                    </div>
+                  </template>
+                  <div class="menu-content-compact">
+                    <v-list-item-title class="menu-item-title-compact">{{ __('My Settings') }}</v-list-item-title>
+                    <v-list-item-subtitle class="menu-item-subtitle-compact">{{ __('Profile, password, theme, keys') }}</v-list-item-subtitle>
+                  </div>
+                </v-list-item>
                 <v-list-item
                   @click="open_theme_picker"
                   v-if="themes.enabled && themes.themes.length > 1"
@@ -382,73 +393,20 @@
           <v-table>
             <thead>
               <tr>
-                <th class="text-left">Shortcut</th>
-                <th class="text-left">Action</th>
+                <th class="text-left">{{ __('Shortcut') }}</th>
+                <th class="text-left">{{ __('Action') }}</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td><strong>ALT + F or ESC</strong></td>
-                <td>Focus on search field</td>
-              </tr>
-              <tr>
-                <td><strong>ALT + C</strong></td>
-                <td>Focus on Customer Field</td>
-              </tr>
-              <tr>
-                <td><strong>CTRL or CMD + S or F7</strong></td>
-                <td>Open payments</td>
-              </tr>
-              <tr>
-                <td><strong>F8</strong></td>
-                <td>Submit & Print after open payments</td>
-              </tr>
-              <tr>
-                <td><strong>F6 OR CTRL or CMD + X</strong></td>
-                <td>Submit payments</td>
-              </tr>
-              <tr>
-                <td><strong>CTRL or CMD + D</strong></td>
-                <td>Remove first item from the top</td>
-              </tr>
-              <tr>
-                <td><strong>CTRL or CMD + Q or F6</strong></td>
-                <td>Expand first item from the top</td>
-              </tr>
-              <tr>
-                <td><strong>CTRL or CMD + +</strong></td>
-                <td>Increase Qty</td>
-              </tr>
-              <tr>
-                <td><strong>CTRL or CMD + -</strong></td>
-                <td>Decrease Qty</td>
-              </tr>
-              <tr>
-                <td><strong>CTRL or CMD + Z</strong></td>
-                <td>Focus on discount field</td>
-              </tr>
-              <tr>
-                <td><strong>CTRL or CMD + B or F9</strong></td>
-                <td>Hold Invoice</td>
-              </tr>
-              <tr>
-                <td><strong>ALT + B or F10</strong></td>
-                <td>Retrieve Invoice</td>
-              </tr>
-              <tr>
-                <td><strong>ALT + R or F11</strong></td>
-                <td>Return Invoice</td>
-              </tr>
-              <tr>
-                <td><strong>ALT + V</strong></td>
-                <td>Cancel Current Invoice</td>
-              </tr>
-              <tr>
-                <td><strong>CTRL or CMD + H</strong></td>
-                <td>On hold invoice, focus on Search Field</td>
+              <tr v-for="sc in shortcutList" :key="sc.id">
+                <td><strong>{{ shortcut_keys(sc) }}</strong></td>
+                <td>{{ __(sc.label) }}</td>
               </tr>
             </tbody>
           </v-table>
+          <div class="text-caption mt-2">
+            <a href="#" @click.prevent="shortcutsDialog = false; open_my_settings('keys')">{{ __('Change my keys') }}</a>
+          </div>
         </v-card-text>
         <v-divider></v-divider>
         <v-card-actions class="dialog-actions-container">
@@ -524,6 +482,7 @@
     <AdvancePaymentDialog ref="advancePaymentDialog" />
     <CreatePurchaseDialog ref="createPurchaseDialog" />
     <ThemePicker ref="themePicker" />
+    <MySettings ref="mySettings" />
   </nav>
 </template>
 
@@ -534,6 +493,9 @@ import AdvancePaymentDialog from './AdvancePaymentDialog.vue';
 import CreatePurchaseDialog from './CreatePurchaseDialog.vue';
 import ThemePicker from '../../shared/components/ThemePicker.vue';
 import { themeState, load as loadThemes } from '../../shared/pos_theme.js';
+import MySettings from '../../shared/components/MySettings.vue';
+import { applyProfileDefault as applyLanguageDefault } from '../../shared/pos_i18n.js';
+import { uiState, loadPrefs, brand as posBrand, SHORTCUTS, effectiveKey } from '../../shared/ui_prefs.js';
 import offlinePos from '../../offline';
 import vfd, { vfdState } from '../../shared/vfd';
 import { openDialog as openQzPrinterDialog } from '../../offline/qz_print';
@@ -545,6 +507,7 @@ export default {
     AdvancePaymentDialog,
     CreatePurchaseDialog,
     ThemePicker,
+    MySettings,
   },
   data() {
     return {
@@ -555,6 +518,9 @@ export default {
       page: '',
       fav: true,
       menu: false,
+      ui: uiState,
+      brand: posBrand(),
+      shortcutList: SHORTCUTS,
       themes: themeState,
       message: false,
       hints: true,
@@ -578,6 +544,9 @@ export default {
     };
   },
   computed: {
+    navVariant() {
+      return (this.ui.prefs && this.ui.prefs.navStyle) || 'outlined';
+    },
     vfd_state() {
       return vfdState;
     },
@@ -627,6 +596,14 @@ export default {
     }
   },
   methods: {
+    open_my_settings(section = 'profile') {
+      this.menu = false;
+      this.$refs.mySettings && this.$refs.mySettings.show(section, this.pos_profile && this.pos_profile.name);
+    },
+    shortcut_keys(s) {
+      const own = effectiveKey(s.id, this.ui.prefs);
+      return [own, ...(own !== s.key ? [s.key] : []), ...s.also].join(__(' or '));
+    },
     open_theme_picker() {
       this.menu = false;
       this.$refs.themePicker && this.$refs.themePicker.show();
@@ -1002,6 +979,8 @@ print_last_invoice_old() {
         const payments = { text: 'Payments', icon: 'mdi-cash-register' };
         // POS Themes (POS Profile > Screen and Search > Themes); never blocks the POS
         loadThemes(data.pos_profile).catch((e) => console.warn('[themes]', e));
+        loadPrefs();
+        applyLanguageDefault(data.pos_profile);
         if (
           this.pos_profile.posa_use_pos_awesome_payments &&
           this.items.length !== 2

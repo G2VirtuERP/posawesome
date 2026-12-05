@@ -72,7 +72,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-07-26 09:54:33.464231",
+ "modified": "2026-12-01 06:00:00.000000",
  "modified_by": "Administrator",
  "module": "POSAwesome",
  "name": "Buffet Menu",
@@ -95,5 +95,6 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "title_field": "menu_name"
+ "title_field": "menu_name",
+ "description": "A buffet and the dishes it includes, with the item that charges the buffet price."
 }
